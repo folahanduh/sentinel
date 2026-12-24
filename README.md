@@ -14,7 +14,9 @@ Or run it yourself, then open http://localhost:8130:
 python3 dev/serve.py
 ```
 
-The preview shows the page, charts, 3D view, memory and self-testing, using a saved snapshot from 24 December 2026. Talking to Sentinel, full analyses, voice, web search and live prices only run in the private claude.ai version.
+The preview shows the page, charts, 3D view, memory and self-testing, using a saved snapshot from 24 December 2026. Full analyses, web search and live prices only run in the private claude.ai version.
+
+**Talk to him.** Tap the microphone and speak. He answers in a deep voice, then listens again until you say "stop listening". Try "How is Palantir looking?" or "What have you been learning?" Here he answers only from his stored data. Your browser turns your speech into text, and some browsers, Chrome included, send the sound to their own speech service to do it.
 
 ## What it does
 

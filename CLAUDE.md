@@ -13,7 +13,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 | `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
 | `docs/DAILY-THINKING.md` | Ready-to-use instructions for a daily unattended run. **Not scheduled: he has not said yes** |
 | `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
-| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, and `t12.py` for voice |
 | `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
 | `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot, like `dev/serve.py` does |
 | `screenshots/` | Test pictures |
@@ -26,7 +26,8 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798081704-c965` at export.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
-- Talk, full analyses, voice, web search and live prices run **only inside the artifact**. The local preview shows the page, charts, 3D view, memory and self-testing.
+- Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so.
+- Voice: the microphone starts a hands-free conversation. He speaks with the browser's own speech (`PITCH`, `PACE`), because it can be pitched down, over a quiet hum. Claude's `tts` cannot go deep and its sound cannot be changed, so it is only the fallback. Original voice: never imitate a film character.
 
 ## Rules he set
 
@@ -65,7 +66,8 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 ## Not done
 
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
-- The daily thinking run (needs his yes).
+- The daily thinking run (he asked for it on 24 December 2026; it still has to be scheduled).
+- The voice has been tested with a stand-in microphone and speaker, not yet heard on a real device, and is not yet in the claude.ai artifact.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work
