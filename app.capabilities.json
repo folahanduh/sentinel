@@ -1,0 +1,65 @@
+{
+ "db": {
+  "rules": [
+   {
+    "path": "calls",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "memory",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "assets",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "docs",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "mind",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "lab",
+    "read": "owner",
+    "write": "owner"
+   }
+  ]
+ },
+ "dictation": {},
+ "mcp": {
+  "servers": [
+   {
+    "server": "Alpha Vantage MCP Server",
+    "tools": [
+     "TIME_SERIES_DAILY",
+     "TIME_SERIES_WEEKLY_ADJUSTED",
+     "INCOME_STATEMENT",
+     "EARNINGS",
+     "SYMBOL_SEARCH",
+     "DIGITAL_CURRENCY_WEEKLY",
+     "CASH_FLOW",
+     "BALANCE_SHEET",
+     "EARNINGS_CALL_TRANSCRIPT"
+    ]
+   },
+   {
+    "server": "Crypto.com",
+    "tools": [
+     "get_candlestick"
+    ]
+   }
+  ]
+ },
+ "sample": {
+  "webSearch": true
+ },
+ "tts": {}
+}
