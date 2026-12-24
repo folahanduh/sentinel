@@ -1,6 +1,6 @@
 # Daily thinking run
 
-**Status: asked for on 24 December 2026, not scheduled yet.** He wants Sentinel to keep learning and searching while nobody is using it. Proposed for 5:38am UK time each day (`CRON_TZ=Europe/London 38 5 * * *`). Create it only after Dzejs says yes. It uses some of his Claude usage and up to 4 of his 25 daily Alpha Vantage requests.
+**Status: scheduled on 24 December 2026, after Dzejs said yes,** as "Sentinel daily thinking". It runs at 5:38am UK time each day (`CRON_TZ=Europe/London 38 5 * * *`), so that Sentinel keeps learning while nobody is using it. The scheduled task holds its own copy of these instructions: change both together. It uses some of his Claude usage and up to 4 of his 25 daily Alpha Vantage requests.
 
 ## Instructions for the run
 
