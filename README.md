@@ -1,1 +1,40 @@
-# sentinel.
+# Sentinel
+
+A hologram robot for thinking through finance and technology decisions. Ask a question and Sentinel recalls what it already knows, researches it, argues for and against, and ends with a probability that is scored later against what really happened.
+
+![Sentinel reasoning through an S&P 500 question](screenshots/L3.jpg)
+
+## Try it
+
+```
+python3 dev/serve.py
+```
+
+Then open http://localhost:8130.
+
+The preview shows the page, charts, 3D view, memory and self-testing, using a saved snapshot from 24 December 2026. Talking to Sentinel, full analyses, voice, web search and live prices only run in the private claude.ai version.
+
+## What it does
+
+- **Reasoning you can check.** Eight lines of thought: Facts, Memory, History, For, Against, Risk, Gaps and Verdict. Figures come from stored data with sources.
+- **A track record.** Every call is logged and scored. After 10 judged calls Sentinel corrects its own percentages.
+- **3D projections.** 6,000 paths made by reshuffling real weekly moves. A range of outcomes, not a forecast.
+- **A mind of its own.** Tests its own ideas on past prices, then checks them on data it has not seen.
+- **A kill switch.** Shut down stops anything running by itself.
+
+## What is in here
+
+| Path | What it is |
+|---|---|
+| `app/` | The page itself. Edit this |
+| `index.html` | Loads `app/` with the saved snapshot, for GitHub Pages |
+| `data/` | Snapshot of the database and the raw market data |
+| `docs/` | Designs for what comes next, not built yet |
+| `tests/` | Browser tests |
+| `build/` | How the page was made, kept as a record |
+
+To carry on in Claude Code, open this folder and say: **"Read CLAUDE.md and HISTORY.md, then show me the preview."**
+
+## Not financial advice
+
+Sentinel is a personal research project. It never says to buy, sell or bet, and it does not trade. Market data came from Alpha Vantage and Crypto.com and belongs to its owners.
