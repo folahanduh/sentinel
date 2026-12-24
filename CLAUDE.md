@@ -1,0 +1,77 @@
+# Sentinel: handover for Claude Code
+
+Sentinel is Dzejs's digital robot for **finance and technology decisions**. This folder holds everything made in the claude.ai chat of 24 December 2026: the live page, its database, the market data, the build steps, the tests and the pictures. Read this file first, then `HISTORY.md` for what he asked for and in what order.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
+| `app.capabilities.json` | What the live page is allowed to use |
+| `data/db/` | Export of the live database: calls, memory, assets, mind (his own thoughts), lab (his own tests), docs |
+| `data/market/` | Raw market data pulled for PLTR, SPY and BTC |
+| `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
+| `docs/DAILY-THINKING.md` | Ready-to-use instructions for a daily unattended run. **Not scheduled: he has not said yes** |
+| `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents |
+| `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
+| `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot, like `dev/serve.py` does |
+| `screenshots/` | Test pictures |
+| `references/` | The images he gave as inspiration. Film stills owned by others, so git ignores them: never commit them to this repo |
+
+From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwrite `app/`.
+
+## The live page
+
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798081704-c965` at export.
+- To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
+- The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
+- Talk, full analyses, voice, web search and live prices run **only inside the artifact**. The local preview shows the page, charts, 3D view, memory and self-testing.
+
+## Rules he set
+
+1. **Always show him what it will look like before giving prompts or anything to paste.**
+2. **It is for real decisions. Never show fake data.** Test data must say TEST and never reach `app/` or the live database.
+3. Hologram version only. No pupils. Calm, minimal interface; he called the earlier one tacky.
+4. Each part of the brain is a real line of thinking: Facts, Memory, History, For, Against, Risk, Gaps, Verdict.
+5. The brain shows whenever he thinks. Red means bearish news, blue means bullish.
+6. Pressing a For, Against or Risk point opens the 3D projection, charts, facts and sources.
+7. He should keep learning without being asked, inside his own box, with a kill switch.
+
+## Limits Claude keeps
+
+- An original character. Do not copy Ultron, Marvel's Sentinels or any other owned design.
+- Never tell him to buy, sell or bet, or how much. No live trading, wallets or exchange keys.
+- Numbers come from stored data, never typed by the model. Unsourced figures are dropped or marked.
+- Never store passwords, keys, account, card or ID numbers, health details or other private people's details.
+- Shut down writes `killed: true` to `mind/state`. Anything that runs by itself must read that first and stop.
+- He asked about the "dangerously skip permissions" flag. If the engine is ever built, use it only inside an isolated container with no keys or personal files.
+
+## Data shapes
+
+- `assets/<SYM>`: `{sym, at, j}` where `j` is a JSON string: `{sym,name,kind,at,fAt,series:[{n,u,f,off,pts:[{d,v,ok,x,u}]}],news:[{t,why,d,s,w,u,seen}],px:{src,d,w,at,wAt},trips,docs}`. `px.w` must be split-adjusted.
+- `calls/<id>`: `{q, claim, p, raw, by, at, out: null|0|1, m, self, auto:{sym,op,v,on}}`. `m` is the whole analysis as a string.
+- `memory/<id>`: `{t, at, q, u, ut, kind}`; `kind: "self"` came from his own research.
+- `mind/state`: `{at, killed, empty}`; `mind/j<date>`: `{at,q,why,found,conf,changed,next,src}`.
+- `lab/<SYM>`: `{sym,key,at,r}`; `r` is a JSON string of tests, `ok: 1` means it held up on unseen data.
+
+## Facts worth knowing
+
+- Alpha Vantage free key: 25 requests a day, 1 a second. News sentiment and adjusted daily prices need a paid plan, so news comes from web search with links.
+- Crypto.com returns 50 daily candles, as text with a sentence before the JSON.
+- Claude calls inside an artifact cannot mix page tools with web search in one call; `find_documents` makes its own search call instead.
+- Websites' images cannot load inside the artifact, so sources open as links.
+
+## Not done
+
+- Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
+- The daily thinking run (needs his yes).
+- The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
+
+## Check your work
+
+```
+python3 dev/serve.py                       # look at it: http://localhost:8130
+pip install playwright && playwright install chromium
+cd tests && python3 t11.py                 # about 6 minutes, 3 screen sizes
+```
