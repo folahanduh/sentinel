@@ -67,7 +67,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
 - The daily run was saved without its market data connectors (Alpha Vantage, Crypto.com). Until he adds them in the task's settings, it uses public price data and the web.
-- The voice is live in both places but has only been tested with a stand-in microphone and speaker, not yet heard on a real device.
+- The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work
