@@ -30,6 +30,11 @@
     "path": "lab",
     "read": "owner",
     "write": "owner"
+   },
+   {
+    "path": "voice",
+    "read": "owner",
+    "write": "owner"
    }
   ]
  },

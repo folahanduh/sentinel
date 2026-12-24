@@ -23,13 +23,16 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798119149-b62c` after Cillian's voice was added.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798120398-ffd7` after the faster voice and the single Talk button.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so.
 - Voice: the microphone starts a hands-free conversation. On the public site he speaks with the browser's own speech (`PITCH`, `PACE`), because it can be pitched down, over a quiet hum. Claude's `tts` cannot go deep and its sound cannot be changed, so it is the last resort. Inside the artifact the browser's microphone is blocked, so his ears are Claude's `dictation`, and he may need a tap on the microphone for each turn. Original voice: never imitate a film character.
-- Cillian: inside the artifact he speaks as Cillian, a stock ElevenLabs voice he chose on 24 December 2026 ("2. deep.mp3"), through his own `Elevenlabs MCP` connector. The page may not download sound, so `cillian()` asks for the line, `PACK` has ElevenLabs' sandbox shrink it and return it as text (it keeps only the last 8,000 characters of each output), `unpack()` rebuilds it and `deepen()` lowers it. It cannot work on the public site: a static page cannot hide a key.
-- ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. `trimmed()` stops at 700 characters, repeats come from memory, and nothing is ever asked for twice. On any failure he says why and uses the browser voice. The free plan is for non-commercial use and asks for attribution.
+- One button: `#mic` and `#quick` share a place, and `face()` shows one of them. Empty box: "Talk" (Stop while he listens, Interrupt while he thinks or speaks). Something typed: "Ask". He found a separate Talk button and microphone confusing, so do not split them again. The view is called Chat, though the code still says `talk`.
+- Cillian: inside the artifact he speaks as Cillian, a stock ElevenLabs voice he chose on 24 December 2026 ("2. deep.mp3"), through his own `Elevenlabs MCP` connector. The page may not download sound, so `record()` asks for a line, `PACK` has ElevenLabs' sandbox shrink it and return it as text (it keeps only the last 8,000 characters of each output), `unpack()` rebuilds it and `deepen()` lowers it. It cannot work on the public site: a static page cannot hide a key.
+- Delay: he called the first version a "massive delay", because it waited for the whole answer. `reply()` now takes the answer while Claude writes it and speaks sentence by sentence. If a piece is over 9 seconds late, or ElevenLabs says it is busy (common on the free plan), the browser voice says the rest and ElevenLabs is left alone for a minute. Each piece needs about 4 seconds at best, so do not go back to whole answers.
+- `voice/` in the database holds five short lines he makes once ("One moment." and so on) to answer at once, and `voice/times`, the last 20 delays in milliseconds: `words` first sentence written, `sound` first heard, `hold` short line heard, `lost` and `gave` why and when he gave up. No words are kept. Read it before guessing about speed.
+- ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. He stops at about 660 characters, repeats come from memory, and nothing is ever asked for twice. On any failure he says why and uses the browser voice. The free plan is for non-commercial use and asks for attribution.
 
 ## Rules he set
 
@@ -70,7 +73,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
 - The daily run was saved without its market data connectors (Alpha Vantage, Crypto.com). Until he adds them in the task's settings, it uses public price data and the web.
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
-- Cillian has been tested with a stand-in connector and a real Cillian recording, and the packing command in ElevenLabs' real sandbox, but not yet heard inside the live page. How he reads prices aloud has not been checked by ear.
+- Cillian spoke two real answers in the live page on 24 December 2026, slowly. The faster version has been tested with a stand-in that takes as long as the real one, not yet timed live. How he reads prices aloud has not been checked by ear.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work
