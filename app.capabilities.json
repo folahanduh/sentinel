@@ -55,6 +55,14 @@
     "tools": [
      "get_candlestick"
     ]
+   },
+   {
+    "server": "Elevenlabs MCP",
+    "tools": [
+     "creative_generate_speech",
+     "creative_get_flow_run_status",
+     "creative_execute_sandbox"
+    ]
    }
   ]
  },

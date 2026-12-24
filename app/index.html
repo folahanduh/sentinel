@@ -255,7 +255,7 @@ async function talk(t){t=t.trim();if(!t||busy)return;if(S.killed)return hush();b
  }catch(e){setTalk(0);if(!a.st||g.aborted){a.x=1;a.t=g.aborted?'Stopped.':why(e);a.st=0}}delete a.web;busy=false;phase='';settle();draw();$('body2').scrollTop=1e6;if(a.st&&voiceOn||a.x&&live&&!g.aborted)speak(a.t)}
 const hush=()=>{phase='He is shut down. Start him up first.';draw()},chat=()=>draw();
 const setQ=v=>{$('topic').value=v;grow()},grow=()=>{const t=$('topic');t.style.height='44px';t.style.height=Math.min(140,t.scrollHeight)+'px'};
-/* ---------- his voice: deep and slow with a low hum under it. The browser speaks because it can be pitched down; Claude's own voice, which cannot, is the fallback ---------- */
+/* ---------- his voice: deep and slow with a low hum under it. Inside Claude it is Cillian from the viewer's own ElevenLabs account, deepened here. Without that the browser speaks, because it can be pitched down; Claude's own voice, which cannot, is the last resort ---------- */
 const SY=window.speechSynthesis,SR=window.SpeechRecognition||window.webkitSpeechRecognition,PITCH=.3,PACE=.84;
 let live=false,ear='',hum=null,turn=0,quietFor=0,keep=[];
 const DEEP=[/daniel/i,/uk english male/i,/\b(ryan|george|arthur|oliver|thomas)\b/i,/\b(guy|christopher|eric|davis|roger|rishi|aaron|alex|david|mark|fred)\b/i,/(^|[^e])male/i];
@@ -265,11 +265,47 @@ function humOn(on){try{if(on&&!hum){const C=new AudioContext(),g=C.createGain(),
 /* short pieces, because some browsers cut a long one off part-way */
 const bits=t=>t.split(/(?<=[.!?])\s+|\n+/).reduce((o,s)=>{s=s.trim();if(!s)return o;const l=o.length-1;if(l>=0&&o[l].length+s.length<170)o[l]+=' '+s;else o.push(s);return o},[]);
 const aloud=t=>String(t).replace(/[*_#`]/g,'').replace(/(\d)([TBMK])\b/g,(m,d,k)=>d+({T:' trillion',B:' billion',M:' million',K:' thousand'})[k]).replace(/S&P/g,'S and P');
-const quiet=()=>{turn++;keep=[];SY?.cancel();tts?.stop()?.catch?.(()=>{});setTalk(0);humOn(0)};
-function speak(t){quiet();const my=turn,B=bits(aloud(t)),end=()=>{if(my!=turn)return;turn++;keep=[];setTalk(0);humOn(0);if(live)listen()},go=()=>{if(my==turn){begun=1;setTalk(1);humOn(1)}},viaClaude=()=>{if(my!=turn)return;if(!tts)return end();SY?.cancel();go();tts.speak(t.slice(0,1900),{voice:'rounded',rate:.78}).then(end,end)},silent=()=>begun?end():viaClaude();let begun=0;if(!B.length)return end();
- if(SY){const v=deepVoice();keep=B.map((b,i)=>{const u=new SpeechSynthesisUtterance(b);if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.pitch=PITCH;u.rate=PACE;u.onstart=go;u.onerror=silent;if(i==B.length-1)u.onend=end;return u});for(const u of keep)SY.speak(u);
+/* Cillian. This page may not download sound, so ElevenLabs makes the line, its sandbox shrinks it to a small mp3 and hands it back as text, 14 bits to a character, two pieces to a call */
+const EL='Elevenlabs MCP',CILLIAN='B5jEZPqk2OJ2vkPw3wBM',PIECE=13790,said=new Map,nap=ms=>new Promise(r=>setTimeout(r,ms)),yieldNow=()=>window.scheduler?.yield?scheduler.yield():nap(0);
+let AC=null,cil=!!window.claude,strikes=0,flow='';
+const wake=()=>{if(cil)try{AC=AC||new AudioContext();AC.resume().catch(()=>{})}catch{cil=false}};
+const trimmed=t=>{if(t.length<=700)return t;const c=t.slice(0,660),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));return(k>200?c.slice(0,k+1):c.replace(/\s\S*$/,'.'))+' The rest is on the screen.'};
+/* his fast model may stumble on symbols, so money, percentages and minus signs are written out before he reads them */
+const plain=t=>t.replace(/(^|[\s(])[-\u2212](?=[$\d])/g,'$1minus ').replace(/\$(\d[\d,]*(?:\.\d+)?)( (?:thousand|million|billion|trillion))/g,'$1$2 dollars').replace(/\$(\d[\d,]*)\.(\d\d)(?!\d)/g,(m,d,c)=>d+' dollars'+(+c?` and ${+c} cent${+c==1?'':'s'}`:'')).replace(/\$(\d[\d,]*(?:\.\d+)?)/g,'$1 dollars').replace(/(\d)\s?%/g,'$1 percent').replace(/(\d),(?=\d{3})/g,'$1');
+const PACK=i=>`ffmpeg -v quiet -y -i in/a.mp3 -ac 1 -ar 24000 -c:a libmp3lame -b:a 24k -map_metadata -1 -id3v2_version 0 -write_xing 0 -fflags +bitexact o.mp3 && python3 -c "
+import sys,zlib
+b=open('o.mp3','rb').read()
+def e(p):
+    p+=bytes(-len(p)%7)
+    return ''.join(chr(0x4e00+(int.from_bytes(p[k:k+7],'big')>>s&16383)) for k in range(0,len(p),7) for s in (42,28,14,0))
+sys.stdout.write('%d:%d:'%(len(b),zlib.adler32(b))+e(b[${2*i*PIECE}:${(2*i+1)*PIECE}]))
+sys.stderr.write(e(b[${(2*i+1)*PIECE}:${(2*i+2)*PIECE}]))"`;
+function unpack(R){const[,n,sum]=/^(\d+):(\d+):/.exec(R[0].stdout||'')||[];if(!n||n>4e6)throw{code:'empty'};const o=new Uint8Array(+n+7);let at=0;
+ for(const r of R){if(!r.stdout?.startsWith(n+':'+sum+':'))throw{code:'empty'};for(const t of[r.stdout.replace(/^\d+:\d+:/,''),r.stderr||''])for(let i=0;i+3<t.length&&at<+n;i+=4,at+=7){let v=0n;for(let k=0;k<4;k++)v=v<<14n|BigInt(t.charCodeAt(i+k)-0x4e00&16383);for(let k=6;k>=0;k--){o[at+k]=Number(v&255n);v>>=8n}}}
+ const b=o.slice(0,+n);let x=1,y=0;for(const v of b){x=(x+v)%65521;y=(y+x)%65521}if(((y<<16|x)>>>0)!=+sum)throw{code:'empty'};return b.buffer}
+/* lower and slower, a voice an octave below, a little chest and a little room. Done in slices so his hologram keeps moving */
+async function deepen(x,sr){const R=.9,n=Math.floor(x.length/R),y=new Float32Array(n+sr*.6|0),N=y.length,W=sr*.06|0,win=Float32Array.from({length:W+1},(_,i)=>Math.sin(Math.PI*i/W)**2),lp=f=>1-Math.exp(-2*Math.PI*f/sr),run=async(from,to,f)=>{for(let s=from;s<to;s+=48000){f(s,Math.min(to,s+48000));await yieldNow()}};
+ await run(0,n,(s,e)=>{for(let i=s;i<e;i++){const p=i*R,k=p|0,f=p-k;y[i]=x[k]*(1-f)+(x[k+1]||0)*f}});
+ const u=new Float32Array(N),half=W>>1;await run(0,n,(s,e)=>{for(let i=s;i<e;i++){let v=0;for(let h=0;h<2;h++){const d=(i*.5+h*half)%W,k=i-d;if(k>=0){const j=k|0,f=k-j;v+=(y[j]*(1-f)+y[j+1]*f)*win[d|0]}}u[i]=v}});
+ const c4=lp(420),c2=lp(200),g=10**(3/20)-1;let a=0,b=0,l=0;await run(0,N,(s,e)=>{for(let i=s;i<e;i++){a+=c4*(u[i]-a);b+=c4*(a-b);let v=y[i]+b*.36;l+=c2*(v-l);y[i]=v+l*g}});
+ u.set(y);for(const[t,q]of[[.029,.5],[.043,.42],[.067,.34],[.097,.26],[.139,.18],[.191,.12]]){const d=sr*t|0;let m=0;await run(d,N,(s,e)=>{for(let i=s;i<e;i++){m+=.35*(y[i-d]-m);u[i]+=m*q*.12}})}
+ const c=lp(45);let h=0,p=1e-6;await run(0,N,(s,e)=>{for(let i=s;i<e;i++){h+=c*(u[i]-h);u[i]-=h;p=Math.max(p,Math.abs(u[i]))}});const z=1.1125/p,w=.92/Math.tanh(1.25);await run(0,N,(s,e)=>{for(let i=s;i<e;i++)u[i]=Math.tanh(u[i]*z)*w});return u}
+/* one line, made once: a repeat comes from memory and nothing is ever asked for twice, because every request costs credits */
+async function cillian(t,on){t=trimmed(t);if(said.has(t))return said.get(t);await Promise.race([AC.resume(),nap(800)]);if(AC.state!='running')throw{code:'mute'};
+ const g=await tool(EL,'creative_generate_speech',{prompt:t,model_id:'eleven_flash_v2_5',voice_id:CILLIAN,generations_count:1,...(flow?{flow_id:flow}:{})}),ids=g?.session_ids||[];if(!ids.length)throw{code:'empty',msg:JSON.stringify(g?.results||g||'')};flow=g.flow_id;const at={flow_id:flow,session_ids:ids};let r;
+ for(let i=0;;i++){await nap(i?1000*Math.min(5,g.poll_after_seconds||3):1500);if(!on())return null;r=await tool(EL,'creative_get_flow_run_status',at);if(r.has_failures)throw{code:'empty',msg:JSON.stringify(r.failures||'')};if(r.all_completed)break;if(i>8)throw{code:'slow'}}
+ const v=r.generations?.[0];if(!v?.id||!(v.duration_secs>0))throw{code:'empty'};if(!on())return null;
+ const R=await Promise.all(Array.from({length:Math.ceil((v.duration_secs*3000+1500)/(2*PIECE))},(_,i)=>tool(EL,'creative_execute_sandbox',{flow_id:flow,description:'Bring his line back to Sentinel',command:PACK(i),inputs:[{generation_id:v.id,filename:'a.mp3'}],wait_seconds:30})));
+ const d=await new OfflineAudioContext(1,1,24000).decodeAudioData(unpack(R)),w=await deepen(d.getChannelData(0),24000),B=AC.createBuffer(1,w.length,24000);B.copyToChannel(w,0);said.set(t,B);if(said.size>6)said.delete(said.keys().next().value);strikes=0;return B}
+/* why he changed voice. A refusal, a missing connection or an empty account ends it until the page is opened again; anything else gets one more chance */
+function lost(e){const m=String(e?.msg||e?.message||''),c=e?.code||'';if(c=='mute')return'';if(/busy/i.test(m))return'ElevenLabs is busy, so he is using his other voice.';const [end,why]=/credit|quota|insufficient/i.test(m)?[1,'ElevenLabs has no credits left']:/consent|approval|blocked|denied/.test(c)?[1,'ElevenLabs was not allowed']:/not_connected|reauth|manifest|none/.test(c)?[1,'ElevenLabs is not connected']:[0,'His ElevenLabs voice did not arrive'];if(end||++strikes>1)cil=false;return why+', so he is using his other voice.'}
+const quiet=()=>{turn++;if(ear=='Finding his voice.'){ear='';draw()}for(const k of keep)try{k.stop?.()}catch{}keep=[];SY?.cancel();tts?.stop()?.catch?.(()=>{});setTalk(0);humOn(0)};
+function speak(t){quiet();ear='';const my=turn,B=bits(aloud(t)),end=()=>{if(my!=turn)return;turn++;keep=[];setTalk(0);humOn(0);if(live)listen()},go=()=>{if(my==turn){begun=1;setTalk(1);humOn(1)}},viaClaude=()=>{if(my!=turn)return;if(!tts)return end();SY?.cancel();go();tts.speak(t.slice(0,1900),{voice:'rounded',rate:.78}).then(end,end)},silent=()=>begun?end():viaClaude();let begun=0;if(!B.length)return end();
+ const other=()=>{if(SY){const v=deepVoice();keep=B.map((b,i)=>{const u=new SpeechSynthesisUtterance(b);if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.pitch=PITCH;u.rate=PACE;u.onstart=go;u.onerror=silent;if(i==B.length-1)u.onend=end;return u});for(const u of keep)SY.speak(u);
   setTimeout(()=>{if(!begun)silent()},4000);return}
- viaClaude()}
+ viaClaude()};
+ if(!cil||!AC||S.killed)return other();keep=[{}];ear='Finding his voice.';draw();let done=0;const swap=e=>{if(done||my!=turn)return;done=1;keep=[];ear=lost(e);draw();other()};setTimeout(swap,75000,{code:'slow'});
+ cillian(plain(aloud(t)),()=>my==turn&&!done).then(b=>{if(done||my!=turn||!b)return;done=1;const s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.onended=end;keep=[s];ear='';draw();go();s.start()}).catch(swap)}
 /* his ears: Claude's dictation inside Claude, where the browser's own microphone is blocked; the browser's own on the public site */
 function webEar(){let p,f,s;const mk=()=>{const r=new SR();r.lang=/^en/i.test(navigator.language||'')?navigator.language:'en-GB';r.interimResults=true;r.onstart=()=>s?.({state:'listening'});r.onresult=e=>{const x=[...e.results],t=x.map(r=>r[0].transcript).join(' ').trim();if(t)(x.at(-1).isFinal?f:p)?.({text:t})};r.onerror=e=>{if(/not-allowed|service|capture/.test(e.error))deaf(e.error=='audio-capture'?'No microphone was found.':'The microphone is blocked. Allow it for this site in your browser, then tap the microphone again.');else if(e.error=='network')deaf('Your browser could not reach its speech service. You can still type.')};r.onend=()=>s?.({state:'idle'});return r};let r=null;return{start:async()=>{r?.abort();r=mk();r.start()},stop:async()=>{r?.stop()},onPartial:h=>p=h,onFinal:h=>f=h,onState:h=>s=h}}
 const deaf=t=>{live=false;ear=t;mic(false);draw()},mic=on=>{$('mic').setAttribute('aria-pressed',on);$('mic').setAttribute('aria-label',on?'Stop the conversation':'Talk to him out loud')};
@@ -283,9 +319,9 @@ const wire=d=>{dic=d;$('mic').hidden=false;mic(false);d.onPartial(({text})=>{if(
 if(SY){$('voice').hidden=false;SY.getVoices()}if(SR&&window.parent===window)wire(webEar());
 cap('tts').then(t=>{if(!t)return;tts=t;$('voice').hidden=false});
 cap('dictation').then(d=>{if(d&&!live)wire(d)});
-$('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)quiet();else speak(S.msgs.filter(m=>!m.me&&m.t).at(-1)?.t||'I am listening.')};
-$('mic').onclick=()=>{if(live&&talking){quiet();return listen()}if(live){hush2();return draw()}if(S.killed)return hush();live=true;quietFor=0;voiceOn=true;$('voice').setAttribute('aria-pressed',true);mic(true);quiet();if(S.view!='talk')show('talk');listen()};
-addEventListener('keydown',e=>{if(e.key=='Escape'&&(live||talking)){hush2();draw()}});
+$('voice').onclick=()=>{wake();voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)quiet();else speak(S.msgs.filter(m=>!m.me&&m.t).at(-1)?.t||'I am listening.')};
+$('mic').onclick=()=>{wake();if(live&&(talking||keep.length)){quiet();return listen()}if(live){hush2();return draw()}if(S.killed)return hush();live=true;quietFor=0;voiceOn=true;$('voice').setAttribute('aria-pressed',true);mic(true);quiet();if(S.view!='talk')show('talk');listen()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&(live||talking||keep.length)){hush2();draw()}});
 /* without Claude he answers only from what he has stored, and says so. Nothing here is made up or guessed */
 function fromStore(t){const q=t.toLowerCase(),A=Object.values(assets).filter(a=>!a.mine),nm=a=>a.sym=='SPY'?'The S&P 500 fund':a.name,a=A.find(a=>new RegExp('\\b('+[a.sym,a.name.split(' ')[0],...(a.sym=='SPY'?['s ?(&|and) ?p','sp ?500','market']:a.sym=='BTC'?['btc']:[])].map(x=>x.replace(/[.$]/g,'\\$&')).join('|')+')\\b','i').test(q)),end=x=>/[?!]\s*$/.test(x)?x.trim():dot(x).trim(),all=A.map(nm).map((x,i)=>i?x.replace(/^The/,'the'):x).join(', ').replace(/, ([^,]*)$/,' and $1');
  if(/^(hi|hello|hey|yo|good (morning|evening|afternoon))\b|who are you|what are you|what can you do|your name/.test(q))return`I am Sentinel. I weigh decisions about money and technology. In this copy I speak only from what I have stored: ${core.length} principles, ${mem.length} memories, and the full price history of ${all.replace(/^The/,'the')}. Ask me about one of them, or ask what I have been learning.`;

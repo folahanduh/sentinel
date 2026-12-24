@@ -13,7 +13,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 | `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
 | `docs/DAILY-THINKING.md` | The daily unattended run. **Scheduled on 24 December 2026 at his request**, as "Sentinel daily thinking", 5:38am UK time |
 | `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
-| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, and `t12.py` for voice |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, and `t13.py` for Cillian inside Claude (needs ffmpeg) |
 | `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
 | `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot, like `dev/serve.py` does |
 | `screenshots/` | Test pictures |
@@ -23,11 +23,13 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798117296-5cc9` after the voice update.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798119149-b62c` after Cillian's voice was added.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so.
-- Voice: the microphone starts a hands-free conversation. He speaks with the browser's own speech (`PITCH`, `PACE`), because it can be pitched down, over a quiet hum. Claude's `tts` cannot go deep and its sound cannot be changed, so it is only the fallback. Inside the artifact the browser's microphone is blocked, so his ears are Claude's `dictation`, and he may need a tap on the microphone for each turn. Original voice: never imitate a film character.
+- Voice: the microphone starts a hands-free conversation. On the public site he speaks with the browser's own speech (`PITCH`, `PACE`), because it can be pitched down, over a quiet hum. Claude's `tts` cannot go deep and its sound cannot be changed, so it is the last resort. Inside the artifact the browser's microphone is blocked, so his ears are Claude's `dictation`, and he may need a tap on the microphone for each turn. Original voice: never imitate a film character.
+- Cillian: inside the artifact he speaks as Cillian, a stock ElevenLabs voice he chose on 24 December 2026 ("2. deep.mp3"), through his own `Elevenlabs MCP` connector. The page may not download sound, so `cillian()` asks for the line, `PACK` has ElevenLabs' sandbox shrink it and return it as text (it keeps only the last 8,000 characters of each output), `unpack()` rebuilds it and `deepen()` lowers it. It cannot work on the public site: a static page cannot hide a key.
+- ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. `trimmed()` stops at 700 characters, repeats come from memory, and nothing is ever asked for twice. On any failure he says why and uses the browser voice. The free plan is for non-commercial use and asks for attribution.
 
 ## Rules he set
 
@@ -68,6 +70,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
 - The daily run was saved without its market data connectors (Alpha Vantage, Crypto.com). Until he adds them in the task's settings, it uses public price data and the web.
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
+- Cillian has been tested with a stand-in connector and a real Cillian recording, and the packing command in ElevenLabs' real sandbox, but not yet heard inside the live page. How he reads prices aloud has not been checked by ear.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work
