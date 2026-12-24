@@ -324,7 +324,7 @@ function reply(hold){quiet();ear='';const my=turn,on=()=>my==turn;let begun=0;
  (async()=>{let i=0,until=0;const left=()=>Math.max(0,(until-AC.currentTime)*1000);
   try{await Promise.race([AC.resume(),nap(800)]);if(AC.state!='running')throw{code:'mute'};
    if(hold){const h=HOLD.filter(t=>bank.has(t));if(h.length)Q.unshift({t:'',b:Promise.resolve(bank.get(h[held++%h.length]))})}
-   for(;;i++){while(i>=Q.length&&!closed)await new Promise(r=>ring=r);if(!on())return;if(i>=Q.length)break;const q=Q[i],b=await late(q.b,left()+Math.max(0,(proven?9000:75000)-(until?0:performance.now()-q.asked||0)));if(!on())return;if(!b)throw{code:'empty'};
+   for(;;i++){while(i>=Q.length&&!closed)await new Promise(r=>ring=r);if(!on())return;if(i>=Q.length)break;const q=Q[i],b=await late(q.b,left()+Math.max(0,(proven?9000:12000)-(until?0:performance.now()-q.asked||0)));if(!on())return;if(!b)throw{code:'empty'};
     const s=AC.createBufferSource(),w=Math.max(AC.currentTime+.02,until);s.buffer=b;s.connect(AC.destination);until=w+b.duration-.5;s.onended=()=>{if(on()&&AC.currentTime>until)setTalk(0)};keep.push(s);if(q.t&&!T.sound){T.sound=since();ear=''}else if(!q.t)T.hold=since();go();s.start(w);if(!busy)draw()}
    await nap(left()+450);if(!on())return;end();log1();stock()}
   catch(e){if(!on())return;dead=true;T.lost=String(e?.code||'error');T.gave=since();log1();while(!closed){await new Promise(r=>ring=r);if(!on())return}await nap(left());if(!on())return;keep=[];ear=lost(e);draw();other(Q.slice(i).map(q=>q.t).join(' '))}})();

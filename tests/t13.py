@@ -76,5 +76,6 @@ with sync_playwright() as p:
     ok('busy half way: the other voice says only the rest','TEST three' in t and 'TEST one' not in t and len(x['p'])==2 and x['s']>x['p'][-1]-700,(t,x))
     g=page('early');g.click('#voice');g.wait_for_function('PLAYED.length==1');ok('not ready yet: checks, then fetches',[y['t'] for y in g.evaluate('LOG')]==[TOOLS[0],TOOLS[2],TOOLS[1],TOOLS[2]] and g.evaluate('SAID.length')==0)
     g=page('slow',kept=kept);g.wait_for_timeout(700);g.evaluate("window.THINK=200;window.REPLY='TEST one is a sentence. TEST two is another.'");g.click('#voice');g.wait_for_timeout(300);ask(g);g.wait_for_function('SAID.length>0');x=g.evaluate("SAID[0].at-LOG[0].at");ok('never waits long for a slow one',x<10500 and 'slow right now' in status(g),f'{x/1000:.1f}s, '+status(g));T=g.evaluate("VOICE['voice/times'].rows.at(-1)");ok('notes that it was slow',T['lost']=='slow' and T['gave']>8000,T);ok('no page errors, slow',not g.errs,g.errs)
+    g=page('slow');g.evaluate("window.THINK=200;window.REPLY='TEST one is a sentence.'");g.click('#voice');g.wait_for_function('SAID.length>0');x=g.evaluate('SAID[0].at-LOG[0].at');ok('nor the very first time',x<13500,f'{x/1000:.1f}s')
     b.close()
 print('PASS' if not bad else 'FAILED: '+', '.join(bad));sys.exit(bool(bad))
