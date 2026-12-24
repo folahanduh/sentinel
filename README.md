@@ -6,11 +6,13 @@ A hologram robot for thinking through finance and technology decisions. Ask a qu
 
 ## Try it
 
+**[Open the live preview](https://folahanduh.github.io/sentinel/)**
+
+Or run it yourself, then open http://localhost:8130:
+
 ```
 python3 dev/serve.py
 ```
-
-Then open http://localhost:8130.
 
 The preview shows the page, charts, 3D view, memory and self-testing, using a saved snapshot from 24 December 2026. Talking to Sentinel, full analyses, voice, web search and live prices only run in the private claude.ai version.
 
