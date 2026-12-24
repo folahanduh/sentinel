@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Sentinel command centre</title>
+<meta name="claude:search" content="Clickable preview of a command centre for an autonomous, self-improving software agent called Sentinel. Type a finance or tech topic, approve its mission, watch rival versions compete, and press Kill. Dark steel interface around a 3D armoured core with ember light inside. Mission control, AI agent dashboard mock-up with simulated data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,300..800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14212a;--deep:#0d171e;--ink:#e6eff3;--soft:#a3b8c3;--line:#3a505d;--ember:#ff9a52;--red:#e5383b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 80% at 72% 8%,#34505f 0,#1c2f3a 45%,var(--deep) 100%) fixed var(--deep);color:var(--ink);font:400 16px/1.45 Saira,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:8px}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:3px}
+button{background:#2a3f4b;border:1px solid #4b6473;padding:0 16px;cursor:pointer;font-weight:600}
+button:hover{background:#375060}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.main{background:var(--ember);border-color:var(--ember);color:#1a0f06}.main:hover{background:#ffb47e}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:0 max(16px,2.2vw) 20px;position:relative}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-top:14px;z-index:2}
+h1{font-size:32px;line-height:1.05;font-weight:700;font-stretch:125%}
+#state{font-weight:600;color:var(--ember)}
+header .sp{margin-left:auto}
+#kill{background:var(--red);border-color:var(--red);color:#fff;font-weight:800;font-stretch:115%;padding:0 26px}
+#kill:hover{background:#ff5154}
+#stage{grid-column:1/-1;height:min(58vh,480px);position:relative}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:pan-y;cursor:grab}
+#think{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:18px;text-wrap:balance;pointer-events:none;text-shadow:0 1px 10px #0d171e}
+#left,#right{z-index:2;display:flex;flex-direction:column;gap:24px}
+@media(max-width:600px){#app{grid-template-columns:minmax(0,1fr)}#stage{height:340px}}
+@media(min-width:1000px){
+#app{min-height:max(100vh,720px);grid-template-columns:300px minmax(0,1fr) 300px;grid-template-rows:auto 1fr auto}
+#stage{grid-column:1/-1;grid-row:1/3;height:auto;margin:0 -2.2vw}#think{left:360px;right:360px}
+#left{grid-column:1;grid-row:2}#right{grid-column:3;grid-row:2}#stage{z-index:0}
+}
+</style>
+<div id="app">
+<header><h1>Sentinel</h1><span id="state" role="status">Evolving</span><span id="gen"></span><span id="money"></span>
+<span class="sp"></span><button id="pause">Pause</button><button id="speed" aria-pressed="false">Speed up</button><button id="kill">KILL</button></header>
+<div id="stage"><p id="think"></p></div>
+<style>
+#goal{font-size:22px;line-height:1.2;font-weight:600;margin-bottom:14px}
+.m{display:grid;grid-template-columns:78px 1fr 44px;gap:10px;align-items:center;padding:4px 0}
+.m i,.r i{display:block;height:8px;background:#2a3f4b;position:relative}
+.m b,.r b{position:absolute;inset:0 auto 0 0;background:#8fa9b8;transition:width .5s}.m .c b{background:var(--ember)}
+.m span:last-child{text-align:right}
+.note{color:var(--soft);font-size:15px}
+#contract{background:#1b2d37;border:1px solid var(--line);padding:18px}
+#contract dl{display:grid;grid-template-columns:72px 1fr;gap:8px 10px;margin:0 0 14px;font-size:15px}#contract dt{color:var(--soft)}
+#budget{width:90px;background:var(--deep);border:1px solid #4b6473;padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#log li{font-size:15px;color:var(--soft);padding:5px 0;border-top:1px solid #2b3f4a}#log li:first-child{color:var(--ink)}
+</style>
+<section id="left">
+<div id="mission"><h2>Current mission</h2><p id="goal"></p><div id="bars"></div><p class="note" id="stall" style="margin-top:8px"></p></div>
+<div id="contract" hidden><h2>Sentinel wants to do this</h2><p id="cgoal" style="font-size:20px;line-height:1.2;font-weight:600;margin-bottom:12px"></p>
+<dl><dt>Wins by</dt><dd id="cscore"></dd><dt>Must not</dt><dd id="crule"></dd><dt><label for="budget">Budget $</label></dt><dd><input id="budget" type="number" min="1" max="500" value="10"></dd></dl>
+<div class="row"><button class="main" id="ok">Approve mission</button><button id="no">Reject</button></div></div>
+<div><h2>What it is learning</h2><ul id="log"></ul></div>
+</section>
+<style>
+.r{padding:8px 0}.r p{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}.r span{color:var(--soft)}
+.r.win p,.r.win span{color:var(--ember)}.r.win b{background:var(--ember)}.r.dead{opacity:.62}
+.r u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+#skills{display:flex;flex-wrap:wrap;gap:8px}#skills button{font-size:14px;font-weight:500;padding:0 11px}
+#skills button[aria-pressed=true]{border-color:var(--ember);color:var(--ember)}
+</style>
+<section id="right">
+<div><h2>Rivals this generation</h2><div id="rivals"></div><p class="note">White line marks the champion to beat.</p></div>
+<div><h2 id="sh">Skills it has grown</h2><div id="skills"></div><p class="note" id="sinfo" style="margin-top:8px">Pick a skill to find it on the core.</p></div>
+</section>
+<style>
+#foot{grid-column:1/-1;z-index:2}
+#tree{display:block;width:100%;height:120px}#tree text{fill:var(--soft);font-size:13px}
+form{display:flex;gap:10px;margin-top:12px}#topic{flex:1;background:#0d171ecc;border:1px solid #5b7686;padding:0 16px;min-height:52px;font-size:18px}
+#topic::placeholder{color:#a3b8c3}form button{min-height:52px}
+#ideas{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:6px;align-items:center}#ideas button{background:none;border:0;padding:0;font-weight:500;text-decoration:underline;text-decoration-color:#5b7686;text-underline-offset:4px;font-size:15px}
+#ideas .note{margin-left:auto}
+</style>
+<section id="foot"><h2>Family tree: every version, by score</h2><svg id="tree" role="img" aria-label="Champion score rising over generations, with losing versions branching off below"></svg>
+<form id="f"><input id="topic" aria-label="Topic" autocomplete="off" maxlength="120" placeholder="Give Sentinel a finance or tech topic"><button class="main">Send</button></form>
+<div id="ideas"><button>Liquidation cascades</button><button>Memecoin deployer wallets</button><button>Faster trading simulator</button><span class="note">Preview with simulated data. No AI is running.</span></div></section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAMES=['Refine the best','Simplify it','Try something radical','Combine two winners'];
+const MISSIONS=[
+ [/liquidat|cascade/i,'Warn of liquidation cascades before they start','Correct early warnings on hidden data','Use future data or ignore fees'],
+ [/memecoin|wallet|deployer|token/i,'Match new token launches to known deployer clusters','Correct matches on hidden launches','Accuse a wallet without evidence'],
+ [/simulat|fast|backtest/i,'Make the trading simulator as fast as possible','Speed on a hidden workload','Change a single result'],
+ [/funding|perp/i,'Spot funding-rate extremes with fewer false alarms','Accuracy on hidden data','Use future data or ignore fees'],
+ [/code|bug|app|web|security/i,'Find and fix real defects in a codebase','Hidden tests passed','Break existing behaviour']];
+const GROW=[['Fee model','Adds fees, spread and slippage to every test.'],['Leak detector','Catches strategies that peek at future data.'],['Regime splitter','Separates calm markets from violent ones.'],['Parallel runner','Runs many simulations at the same time.'],['Outlier filter','Removes broken price ticks before testing.'],['Self-critic','Attacks its own idea before the Arena does.']];
+const WIN=['Cutting inputs beat adding them','Volatility scaling removed late alarms','Caching repeated windows saved time','Two weak signals agreed more than one strong one'];
+const LOSE=['Bigger window reacted too slowly','Radical version failed on calm markets','Extra rules only memorised the past','Merged version inherited both flaws','Threshold change was only noise'];
+let S={mode:'evolving',topic:'',goal:MISSIONS[3][1],gen:0,spend:0,budget:10,base:.52,champ:.52,stall:0,step:0,rivals:[],line:[],skills:[['Data cleaner','Repairs gaps in market history.'],['Time splitter','Keeps past and future data apart.'],['Speed profiler','Finds the slowest line of code.']],log:['Read 3 saved lessons before starting'],think:'',next:null,fast:false};
+let timer,pick=-1,core;
+const say=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,4)};
+const fresh=()=>S.rivals=NAMES.map(n=>({n,s:0,t:'Writing code'}));
+function judge(){
+ S.gen++;S.spend+=.12+R()*.14;const room=.94-S.champ;let best=-1;
+ S.rivals.forEach((r,i)=>{const fail=R()<(i==2?.4:.1);r.fail=fail;r.s=fail?0:Math.max(.2,Math.min(.95,S.champ-.015-R()*(i==2?.2:.09)));r.t=fail?'Failed tests':r.s.toFixed(2)});
+ if(R()<room*2.1){best=[0,1,3,2][R()*4|0];const r=S.rivals[best];r.fail=false;r.s=S.champ+Math.max(.01,room*(.1+R()*.2));r.t=r.s.toFixed(2)+' wins'}
+ S.line.push({f:S.champ,r:S.rivals.map(r=>r.s),w:best});if(S.line.length>70)S.line.shift();
+ S.rivals.forEach((r,i)=>r.c=i==best?'win':'dead');
+ if(best>=0){S.champ=S.rivals[best].s;S.stall=0;say('Generation '+S.gen+': '+WIN[R()*WIN.length|0]);S.think='New champion. Everything builds on this now.';
+  const g=GROW.find(g=>!S.skills.some(s=>s[0]==g[0]));if(g&&R()<.55){S.skills.push(g);say('New skill kept: '+g[0]);core?.skills(S.skills.length)}core?.pulse()}
+ else{S.stall++;if(R()<.5)say('Generation '+S.gen+': '+LOSE[R()*LOSE.length|0]);S.think=S.stall==19?'Stuck. One last burst of radical ideas.':'No winner. Recording why each one lost.'}
+ if(S.spend>=S.budget)sleep('Budget reached. Sleeping until you raise it or send a new topic.');
+ else if(S.stall>=20)sleep('No real gain in 20 generations. Sleeping until you send a new topic.');
+}
+function sleep(t){S.mode='hibernating';S.think=t;say('Best version and all lessons saved')}
+function tick(){
+ if(S.mode=='evolving'){S.step=(S.step+1)%4;
+  if(S.step==0){fresh();S.think='Four rivals are writing their own version.'}
+  if(S.step==1)S.rivals.forEach(r=>r.t='Testing');
+  if(S.step==2){S.rivals.forEach(r=>r.t='In the Arena');S.think='Scoring on data the rivals have never seen.'}
+  if(S.step==3)judge();
+ }else if(S.mode=='scouting'){S.step++;S.think=['Reading about the topic','Checking its own lessons','Comparing five possible missions','Choosing one that can be measured'][Math.min(S.step,3)];
+  if(S.step>3){S.mode='waiting';S.think='Approve the mission and it runs alone from here.'}}
+ draw();loop();
+}
+function loop(){clearTimeout(timer);if(S.mode=='evolving'||S.mode=='scouting')timer=setTimeout(tick,S.fast?140:1300)}
+const LABEL={evolving:'Evolving',scouting:'Scouting the topic',waiting:'Waiting for you',hibernating:'Hibernating',paused:'Paused',killed:'Killed'};
+const bar=(l,v,c)=>`<div class="m"><span>${l}</span><i class="${c}"><b style="width:${v*100}%"></b></i><span>${v.toFixed(2)}</span></div>`;
+function draw(){
+ const k=S.mode=='killed';
+ $('state').textContent=LABEL[S.mode];$('state').style.color=k?'#ff8285':'';
+ $('gen').textContent='Generation '+S.gen;$('money').textContent=`$${S.spend.toFixed(2)} of $${S.budget}`;
+ $('kill').textContent=k?'Restart':'KILL';$('pause').textContent=S.mode=='paused'?'Resume':'Pause';$('pause').disabled=!/evolving|paused/.test(S.mode);$('pause').style.opacity=$('pause').disabled?.45:1;
+ $('speed').textContent=S.fast?'Normal speed':'Speed up';$('speed').setAttribute('aria-pressed',S.fast);
+ $('think').textContent=S.think;$('goal').textContent=S.goal;
+ $('bars').innerHTML=bar('Champion',S.champ,'c')+bar('Baseline',S.base,'');
+ $('stall').textContent=S.stall?`${S.stall} of 20 generations without a gain`:'Improving';
+ $('contract').hidden=S.mode!='waiting';$('mission').hidden=S.mode=='waiting';
+ if(S.next){$('cgoal').textContent=S.next[1];$('cscore').textContent=S.next[2];$('crule').textContent=S.next[3]}
+ $('log').replaceChildren(...S.log.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+ $('rivals').innerHTML=S.rivals.map(r=>`<div class="r ${k?'dead':r.c||''}"><p>${r.n}<span>${k?'Destroyed':r.t}</span></p><i><b style="width:${r.s*100}%"></b><u style="left:${S.champ*100}%"></u></i></div>`).join('');
+ $('sh').textContent=`Skills it has grown (${S.skills.length})`;
+ $('skills').innerHTML=S.skills.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==pick}">${s[0]}</button>`).join('');
+ tree();core?.mode(S.mode);
+}
+function tree(){
+ const w=$('tree').clientWidth||600,h=120,L=S.line,n=Math.max(L.length,24),X=i=>8+i*(w-70)/n,Y=v=>h-12-(Math.max(v,.35)-.35)/.62*(h-24),off=S.mode=='killed';let a='',b='';
+ L.forEach((g,i)=>g.r.forEach((s,j)=>{const win=j==g.w,x=X(i),y=Y(g.f),x2=X(i+1),y2=Y(s||.35);
+  if(!win)a+=`<path d="M${x} ${y}C${x+8} ${y} ${x2-6} ${y2} ${x2} ${y2}" stroke="#527080" fill="none" opacity=".6"/><circle cx="${x2}" cy="${y2}" r="2" fill="${s?'#7f9bab':'#45606f'}"/>`;}));
+ let d=L.length?`M${X(0)} ${Y(L[0].f)}`:'';L.forEach((g,i)=>{const v=g.w<0?g.f:g.r[g.w];d+=`L${X(i+1)} ${Y(v)}`;if(g.w>=0)b+=`<circle cx="${X(i+1)}" cy="${Y(v)}" r="4.5" fill="${off?'#7f9bab':'#ff9a52'}"/>`});
+ $('tree').innerHTML=a+`<path d="${d}" stroke="${off?'#7f9bab':'#ff9a52'}" stroke-width="2.5" fill="none"/>`+b+(L.length?`<text x="${X(L.length)+10}" y="${Y(S.champ)+5}">${S.champ.toFixed(2)}</text>`:`<text x="8" y="60">The tree starts growing with the first generation.</text>`);
+}
+/* 3D core: armour plates around a furnace */
+function make(){
+ const T=THREE,st=$('stage'),ren=new T.WebGLRenderer({antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;st.prepend(ren.domElement);
+ ren.domElement.setAttribute('role','img');ren.domElement.setAttribute('aria-label','Sentinel core: a sphere of steel armour plates with a glowing furnace inside');
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,50),env=new T.Scene();
+ env.add(new T.Mesh(new T.SphereGeometry(20,24,16),new T.MeshBasicMaterial({color:0x0c161d,side:T.BackSide})));
+ [[0x9fd0ea,9,0,11,2,10,2],[0xc9e6f5,12,10,5,5,2,9],[0x4d86a5,5,-12,2,2,3,12],[0xff8a3d,6,3,-11,5,9,2],[0xffffff,7,-5,6,11,3,3]].forEach(([c,p,x,y,z,w,h])=>{const m=new T.Mesh(new T.BoxGeometry(w,h,.2),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(p)}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)});
+ sc.environment=new T.PMREMGenerator(ren).fromScene(env,.03).texture;
+ const G=new T.Group();sc.add(G);
+ const steel=[0xa9bcc7,0x7d919d,0x566975].map((c,i)=>new T.MeshStandardMaterial({color:c,metalness:1,roughness:[.24,.34,.42][i]})),dark=new T.MeshStandardMaterial({color:0x2c3942,metalness:1,roughness:.38});
+ const plate=(p0,p1,t0,t1,r0,r1,bev,mat)=>{const g=new T.BoxGeometry(1,1,1,10,8,1),a=g.attributes.position;for(let i=0;i<a.count;i++){const o=a.getZ(i)>0,k=o?1-bev:1,p=(p0+p1)/2+a.getX(i)*(p1-p0)*k,t=(t0+t1)/2-a.getY(i)*(t1-t0)*k,r=o?r1:r0;a.setXYZ(i,-r*Math.cos(p)*Math.sin(t),r*Math.cos(t),r*Math.sin(p)*Math.sin(t))}g.computeVertexNormals();const m=new T.Mesh(g,mat),p=(p0+p1)/2,t=(t0+t1)/2;m.userData.d=new T.Vector3(-Math.cos(p)*Math.sin(t),Math.cos(t),Math.sin(p)*Math.sin(t));return m};
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const plates=[],TAU=Math.PI*2;
+ [[.14,.6,4],[.64,1.12,7],[1.17,1.72,8],[1.77,2.3,7],[2.34,2.98,4]].forEach(([t0,t1,n],b)=>{const o=rnd()*2;for(let i=0;i<n;i++){const p0=o+i*TAU/n,p1=o+(i+1)*TAU/n-.055/Math.sin((t0+t1)/2),split=rnd()<.45,q=(p0+p1)/2;
+  (split?[[p0,q-.02],[q+.02,p1]]:[[p0,p1]]).forEach(([x,y])=>{const lift=rnd()*.07,m=plate(x,y,t0,t1,.93+lift,1.0+lift,.1,steel[rnd()*3|0]);m.userData.k=.5+rnd();m.userData.f=rnd()*6;plates.push(m);G.add(m);
+   if(rnd()<.5)m.add(plate(x+(y-x)*.25,x+(y-x)*.75,t0+(t1-t0)*.3,t0+(t1-t0)*.7,1+lift,1.03+lift,.12,dark))})}});
+ const inner=new T.Group();G.add(inner);[.5,1.05,1.6,2.15].forEach((t,b)=>{for(let i=0;i<14;i++)if(rnd()<.62)inner.add(plate(i*TAU/14,(i+.8)*TAU/14,t,t+.4,.76,.82,.15,dark))});
+ const fu={t:{value:0},e:{value:1}};
+ const furnace=new T.Mesh(new T.SphereGeometry(.66,48,32),new T.ShaderMaterial({uniforms:fu,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform float t,e;void main(){vec3 q=p*9.;float n=0.;for(int i=0;i<4;i++){q+=sin(q.yzx*1.3+t*.7)*.6;n+=sin(q.x)*sin(q.y+t)*.5;}n=.5+.25*n;vec3 c=mix(vec3(.55,.08,.01),vec3(1.,.62,.22),n);c+=vec3(1.,.85,.6)*pow(max(n,0.),5.)*1.4;gl_FragColor=vec4(c*e,1.);}'}));G.add(furnace);
+ const lamp=new T.PointLight(0xff7a2a,9,4,2);G.add(lamp);
+ const key=new T.DirectionalLight(0xbfe4f7,1.2);key.position.set(4,5,4);sc.add(key);
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,140,60,.75)');gr.addColorStop(.4,'rgba(255,110,40,.2)');gr.addColorStop(1,'rgba(255,90,20,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+ const glow=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),blending:T.AdditiveBlending,depthWrite:false,transparent:true}));glow.scale.setScalar(3.8);sc.add(glow);
+ const rings=[[1.36,.5,.2],[1.5,-.75,1.1]].map(([r,x,z],q)=>{const g=new T.Group();for(let i=0;i<5+q*2;i++)g.add(plate(i*TAU/(5+q*2),(i+.72)*TAU/(5+q*2),1.535,1.605,r,r+.05,.06,q?dark:steel[1]));g.rotation.set(x,0,z);sc.add(g);return g});
+ const sats=new T.Group();sats.rotation.set(.28,0,-.18);sc.add(sats);
+ const chip=n=>{sats.clear();for(let i=0;i<n;i++){const o=new T.Group(),m=new T.Mesh(new T.OctahedronGeometry(.075),new T.MeshStandardMaterial({color:0xb9cad3,metalness:1,roughness:.25,emissive:0xff6a1a,emissiveIntensity:.25}));m.scale.y=1.7;o.add(m);o.rotation.y=i*TAU/n;m.position.x=1.78;sats.add(o)}};
+ let md='',open=.05,heat=1,spin=1,pul=0,rx=.15,ry=0,drag=null,H=1;
+ const goal={evolving:[.07,1,1],scouting:[.2,1.25,2.4],waiting:[.03,.8,.35],hibernating:[-.02,.2,.12],paused:[.02,.6,0],killed:[-.05,0,0]};
+ const el=ren.domElement;el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.007;rx=Math.max(-.9,Math.min(.9,rx+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];if(still)frame(0)};el.onpointerup=el.onpointercancel=()=>drag=null;
+ function size(){const w=st.clientWidth,h=st.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;const wide=w>=1000;cam.position.set(0,0,wide?Math.max(7.6,7.6*1.15/Math.min(1.15,(w-640)/h)):Math.max(7,6.6/Math.min(1,w/h)));cam.updateProjectionMatrix();H=wide?-.02:.12;frame(0)}
+ let last=0,clock=0;
+ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;clock+=dt;const g=goal[md]||goal.evolving,k=still?1:1-Math.exp(-dt*(md=='killed'?7:2.5));open+=(g[0]-open)*k;heat+=(g[1]-heat)*k;spin+=(g[2]-spin)*k;pul*=Math.exp(-dt*2.2);
+  if(!drag)ry+=dt*.13*spin;G.rotation.set(rx,ry,0);G.position.y=H;glow.position.set(0,H,-.2);rings.forEach((r,i)=>{r.position.y=H;r.rotation.y+=dt*(i?-.22:.3)*spin});sats.position.y=H;sats.rotation.y+=dt*.12*spin;
+  plates.forEach(m=>{const u=m.userData;m.position.copy(u.d).multiplyScalar(Math.max(-.03,open*u.k*(1+.5*Math.sin(clock*1.1+u.f)*Math.min(1,spin))+pul*.22*u.k))});inner.rotation.y-=dt*.35*spin;
+  const e=heat*(1+pul*.8);fu.t.value=clock;fu.e.value=e;lamp.intensity=9*e;glow.material.opacity=Math.min(1,e*.6);
+  sats.children.forEach((o,i)=>{const m=o.children[0];m.rotation.y+=dt;m.material.emissiveIntensity=(i==pick?2.4:.3)*Math.min(1,heat);m.scale.set(1,1.7,1).multiplyScalar(i==pick?1.7:1)});ren.render(sc,cam)}
+ const sz=new ResizeObserver(size);sz.observe(st);
+ if(!still)(function run(n){frame(n);requestAnimationFrame(run)})(0);
+ return{mode:m=>{md=m;if(still)frame(0)},pulse:()=>pul=1,skills:chip,poke:()=>still&&frame(0)};
+}
+function start(d){
+ if(d?.S){S=d.S;$('topic').value=d.t||''}else{S.fast=false;for(let i=0;i<14;i++){fresh();judge();if(S.mode!='evolving')S.mode='evolving'}S.think='Four rivals are writing their own version.';fresh()}
+ try{core=make();core.skills(S.skills.length)}catch(e){console.warn('3D core unavailable',e)}
+ draw();loop();
+}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('topic').value.trim();if(!t)return $('topic').focus();if(S.mode=='killed'){S.think='Sentinel is off. Press Restart first.';return draw()}
+ S.topic=t;S.next=MISSIONS.find(m=>m[0].test(t))||[0,'Build the best working tool for: '+t,'Hidden tests passed','Use outside accounts or real money'];S.next=['',...S.next.slice(1)];S.mode='scouting';S.step=0;S.think='Reading about the topic';say('Topic received: '+t);$('topic').value='';draw();loop();$('stage').scrollIntoView({block:'nearest'})};
+$('ideas').onclick=e=>{if(e.target.tagName=='BUTTON'){$('topic').value=e.target.textContent;$('f').requestSubmit()}};
+$('ok').onclick=()=>{S.budget=Math.max(1,Math.min(500,+$('budget').value||10));Object.assign(S,{mode:'evolving',goal:S.next[1],gen:0,spend:0,stall:0,step:0,base:.4+R()*.12,line:[],think:'Four rivals are writing their own version.'});S.champ=S.base;fresh();say('Mission approved and locked');core?.pulse();draw();loop()};
+$('no').onclick=()=>{S.mode='hibernating';S.think='Mission rejected. Send another topic.';draw()};
+$('pause').onclick=()=>{S.mode=S.mode=='paused'?'evolving':'paused';if(S.mode=='paused')S.think='Paused. Nothing is lost.';draw();loop()};
+$('speed').onclick=()=>{S.fast=!S.fast;draw();loop()};
+$('kill').onclick=()=>{if(S.mode=='killed'){S.mode='hibernating';S.think='Back on. Send a topic to begin.';say('Restarted by hand')}else{S.mode='killed';S.think='Workers destroyed. Keys blocked. Queue frozen.';say('Killed by you. Lessons are safe')}draw();loop()};
+$('skills').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;pick=pick==i?-1:+i;$('sinfo').textContent=pick<0?'Pick a skill to find it on the core.':S.skills[pick][1];draw();core?.poke();$('skills').children[i].focus()};
+const tr=new ResizeObserver(tree);tr.observe($('tree'));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,t:$('topic').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
