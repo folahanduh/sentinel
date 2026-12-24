@@ -266,11 +266,11 @@ function humOn(on){try{if(on&&!hum){const C=new AudioContext(),g=C.createGain(),
 const bits=t=>t.split(/(?<=[.!?])\s+|\n+/).reduce((o,s)=>{s=s.trim();if(!s)return o;const l=o.length-1;if(l>=0&&o[l].length+s.length<170)o[l]+=' '+s;else o.push(s);return o},[]);
 const aloud=t=>String(t).replace(/[*_#`]/g,'').replace(/(\d)([TBMK])\b/g,(m,d,k)=>d+({T:' trillion',B:' billion',M:' million',K:' thousand'})[k]).replace(/S&P/g,'S and P');
 const quiet=()=>{turn++;keep=[];SY?.cancel();tts?.stop()?.catch?.(()=>{});setTalk(0);humOn(0)};
-function speak(t){quiet();const my=turn,B=bits(aloud(t)),end=()=>{if(my!=turn)return;turn++;keep=[];setTalk(0);humOn(0);if(live)listen()},go=()=>{if(my==turn){setTalk(1);humOn(1)}};if(!B.length)return end();
- if(SY){const v=deepVoice();keep=B.map((b,i)=>{const u=new SpeechSynthesisUtterance(b);if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.pitch=PITCH;u.rate=PACE;u.onstart=go;u.onerror=end;if(i==B.length-1)u.onend=end;return u});for(const u of keep)SY.speak(u);
-  setTimeout(()=>{if(my==turn&&!SY.speaking&&!SY.pending)end()},4000);return}
- if(tts){go();tts.speak(t.slice(0,1900),{voice:'rounded',rate:.78}).then(end,end);return}end()}
-/* his ears: Claude's dictation where the page has it, otherwise the browser's own */
+function speak(t){quiet();const my=turn,B=bits(aloud(t)),end=()=>{if(my!=turn)return;turn++;keep=[];setTalk(0);humOn(0);if(live)listen()},go=()=>{if(my==turn){begun=1;setTalk(1);humOn(1)}},viaClaude=()=>{if(my!=turn)return;if(!tts)return end();SY?.cancel();go();tts.speak(t.slice(0,1900),{voice:'rounded',rate:.78}).then(end,end)},silent=()=>begun?end():viaClaude();let begun=0;if(!B.length)return end();
+ if(SY){const v=deepVoice();keep=B.map((b,i)=>{const u=new SpeechSynthesisUtterance(b);if(v)u.voice=v;u.lang=v?.lang||'en-GB';u.pitch=PITCH;u.rate=PACE;u.onstart=go;u.onerror=silent;if(i==B.length-1)u.onend=end;return u});for(const u of keep)SY.speak(u);
+  setTimeout(()=>{if(!begun)silent()},4000);return}
+ viaClaude()}
+/* his ears: Claude's dictation inside Claude, where the browser's own microphone is blocked; the browser's own on the public site */
 function webEar(){let p,f,s;const mk=()=>{const r=new SR();r.lang=/^en/i.test(navigator.language||'')?navigator.language:'en-GB';r.interimResults=true;r.onstart=()=>s?.({state:'listening'});r.onresult=e=>{const x=[...e.results],t=x.map(r=>r[0].transcript).join(' ').trim();if(t)(x.at(-1).isFinal?f:p)?.({text:t})};r.onerror=e=>{if(/not-allowed|service|capture/.test(e.error))deaf(e.error=='audio-capture'?'No microphone was found.':'The microphone is blocked. Allow it for this site in your browser, then tap the microphone again.');else if(e.error=='network')deaf('Your browser could not reach its speech service. You can still type.')};r.onend=()=>s?.({state:'idle'});return r};let r=null;return{start:async()=>{r?.abort();r=mk();r.start()},stop:async()=>{r?.stop()},onPartial:h=>p=h,onFinal:h=>f=h,onState:h=>s=h}}
 const deaf=t=>{live=false;ear=t;mic(false);draw()},mic=on=>{$('mic').setAttribute('aria-pressed',on);$('mic').setAttribute('aria-label',on?'Stop the conversation':'Talk to him out loud')};
 function listen(){if(!live||!dic||S.killed||busy||talking||keep.length)return;ear='Listening';draw();dic.start().catch(e=>{e?.code=='not_granted'?($('mic').hidden=true,deaf('')):deaf('Tap the microphone to speak.')})}
@@ -280,7 +280,7 @@ function heard(t){quietFor=0;ear='';dic.stop().catch(()=>{});setQ('');t=t.trim()
  const d=t.match(/^(?:please )?think (?:it|this|that) through[,:. ]*(.*)$/i);if(d){const q=d[1]||S.msgs.filter(m=>m.me).at(-1)?.t;if(q)return decide(q)}
  talk(t)}
 const wire=d=>{dic=d;$('mic').hidden=false;mic(false);d.onPartial(({text})=>{if(live)setQ(text)});d.onFinal(({text})=>{if(text?.trim())heard(text)});d.onState(({state,reason})=>{if(state!='idle'||!live||ear!='Listening')return;if(reason=='viewer_stopped'||reason=='not_granted'||reason=='hidden'||++quietFor>2){quietFor=0;return deaf('He stopped listening. Tap the microphone to speak.')}setTimeout(listen,250)})};
-if(SY){$('voice').hidden=false;SY.getVoices()}if(SR)wire(webEar());
+if(SY){$('voice').hidden=false;SY.getVoices()}if(SR&&window.parent===window)wire(webEar());
 cap('tts').then(t=>{if(!t)return;tts=t;$('voice').hidden=false});
 cap('dictation').then(d=>{if(d&&!live)wire(d)});
 $('voice').onclick=()=>{voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',voiceOn);if(!voiceOn)quiet();else speak(S.msgs.filter(m=>!m.me&&m.t).at(-1)?.t||'I am listening.')};
