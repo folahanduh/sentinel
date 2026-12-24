@@ -1,0 +1,1 @@
+{"q": "Is 55% the right number for the S&P 500 ending 2026 higher?", "claim": "The S&P 500 fund (SPY) closes above $734.44 on 31 December 2026", "p": 59, "raw": 59, "by": "2026-12-31", "at": "2026-12-24T03:07:08.000Z", "ready": true, "out": null, "self": 1, "auto": {"sym": "SPY", "op": ">", "v": 734.44, "on": "2026-12-31"}}
