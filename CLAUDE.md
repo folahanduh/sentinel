@@ -6,7 +6,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 
 | Path | What it is |
 |---|---|
-| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
+| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `logos.js` (the coins' logos, with where each came from), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
 | `live/` | **The live talk page** on the public site: `index.html`, `talk.js` (his pass, the open line, the microphone) and `sound.js` (the two sound workers: `ear` and `mouth`) |
 | `relay/` | **Sentinel prices**, his own connector: `perps.js` reads Bitunix and Hyperliquid, `api/mcp.js` is the connector (one tool, `get_candles`), `README.md` is how to put it on Vercel and add it to Claude. No key, no orders |
 | `load.js` | Loads `app/` with the snapshot. Shared by the public page and the live talk page |
@@ -28,7 +28,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798215021-5a81` with the opening screen, the trading desk and Bitunix prices. The public site has the same code.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798221513-bf4d` with the opening screen, the trading desk, Bitunix prices and his own dropdowns. The public site has the same code.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so. Live talk is the one exception: see below.
@@ -51,7 +51,8 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
   - `desk.js` holds every rule and touches no network. It decides on finished candles only, in time order, so the page and the daily run get the same result from the same prices and a candle is never counted twice. If a candle touches both stop and target, the stop counts. Fees, slippage and funding are included.
   - Half a percent of the balance is at risk on each trade, at most 8 at once. Perpetuals can be scalps, day trades or swings. Stocks are long-term holdings only, looked at once a week and bought at the next real close.
   - A setup is rested after 100 trades that lost money and returns after 100 good ones without money. On older prices, judging after 20 or 50 mostly measured luck.
-  - **Prices are Bitunix's** (25 December 2026: "can easily replace with bitunix api and actual perpetual sites API's. not crypto.com or major companies."). The daily run reads them directly and leaves a coin alone if Hyperliquid's last hourly close is more than 2% away. The open page may only use connectors and Bitunix has none, so it reads them through `Sentinel prices` (`relay/`), which Dzejs has to put online and add to Claude. Until then the page shows the stored Bitunix candles with their time and says how to connect. Do not put Crypto.com back for the desk, and never mix two exchanges in one series: stored candles carry `src`, and the page ignores any other.
+  - **Prices are Bitunix's** (25 December 2026: "can easily replace with bitunix api and actual perpetual sites API's. not crypto.com or major companies."). The daily run reads them directly and leaves a coin alone if Hyperliquid's last hourly close is more than 2% away. The open page may only use connectors and Bitunix has none, so it reads them through `Sentinel prices` (`relay/`), which Dzejs put on Vercel and added to Claude the same day. If it is ever missing, the page shows the stored Bitunix candles with their time and says how to connect. Do not put Crypto.com back for the desk, and never mix two exchanges in one series: stored candles carry `src`, and the page ignores any other.
+  - **Dropdowns** (25 December 2026: "its just a classic dropdown and doesnt fit with the website"): never use a plain `<select>`. `pick()` makes the site's own, used for the coin (real logos, live prices) and in Tripwires. The browsers' new way of styling a `<select>` was left out on purpose: Firefox and older iPhones still show the plain one. The list shows a price only if it is under 90 seconds old. A coin without a logo in `logos.js` shows its ticker.
   - The daily run catches up on everything since the page was last open. The page saves `desk/state` only when something in it changed: saving it every minute made the daily run's own save fail. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
   - **The 90% goal** is shown beside profit per trade on purpose. Settings tuned to win 90% or more lost money in 7 of 8 tests on past prices: one loss wipes out about 20 wins. Never reach it by shrinking targets or widening stops.
   - **No proven edge.** Replays of nearly the same settings ended anywhere from a fifth down to a third up. Say so when asked how good he is.
@@ -99,7 +100,6 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 ## Not done
 
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
-- `Sentinel prices` works with the official connector client and live exchange prices, but only from this container: it is not online until he deploys it.
 - The daily run was saved without its Alpha Vantage connector. Until he adds it in the task's settings, it uses public price data and the web.
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - Cillian spoke two real answers in the live page on 24 December 2026, slowly. At 19:22 that day one refused line lost him Cillian for a whole answer; the version that fixes this, and keeps the microphone open, has been tested only with stand-ins. How he reads prices aloud has not been checked by ear.
