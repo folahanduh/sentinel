@@ -40,8 +40,10 @@ def back(j):
     if t==TOOLS[1]:return json.dumps({'all_completed':True,'has_failures':False,'generations':[{'id':i['session_ids'][0]}]})
     if t==TOOLS[3]:return json.dumps({'signed_url':f"wss://api.elevenlabs.io/v1/convai/conversation?agent_id={i['agent_id']}&conversation_signature=TESTpass"})
     return json.dumps(box(i))
+LAST=[]
 def page(b,mode,size=(1280,800),kept=None):
-    g=b.new_context(viewport={'width':size[0],'height':size[1]},reduced_motion='reduce').new_page();g.set_default_timeout(40000);g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.expose_function('BACK',back)
+    while LAST:LAST.pop().close()   # each page draws the hologram, so leaving old ones open slows the next
+    g=b.new_context(viewport={'width':size[0],'height':size[1]},reduced_motion='reduce').new_page();LAST.append(g.context);g.set_default_timeout(40000);g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.expose_function('BACK',back)
     g.add_init_script(FAKE%(mode,json.dumps(TOOLS)));kept and g.add_init_script('window.KEPT='+json.dumps(kept));g.route('**/three.min.js',lambda r:r.fulfill(path='three.min.js',content_type='text/javascript'));g.goto(f'http://127.0.0.1:{sv.server_address[1]}/app/index.html');g.wait_for_function('window.ready',timeout=50000);return g
 def browser(p):return p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'])
 def tone(secs):

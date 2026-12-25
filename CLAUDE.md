@@ -7,15 +7,17 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 | Path | What it is |
 |---|---|
 | `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
+| `live/` | **The live talk page** on the public site: `index.html`, `talk.js` (his pass, the open line, the microphone) and `sound.js` (the two sound workers: `ear` and `mouth`) |
+| `load.js` | Loads `app/` with the snapshot. Shared by the public page and the live talk page |
 | `app.capabilities.json` | What the live page is allowed to use |
 | `data/db/` | Export of the live database: calls, memory, assets, mind (his own thoughts), lab (his own tests), docs |
 | `data/market/` | Raw market data pulled for PLTR, SPY and BTC |
 | `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
 | `docs/DAILY-THINKING.md` | The daily unattended run. **Scheduled on 24 December 2026 at his request**, as "Sentinel daily thinking", 5:38am UK time |
 | `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
-| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, and `t13.py` for Cillian inside Claude and `t14.py` for a whole conversation on one press (both use `standin.py` and need ffmpeg) |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, `t13.py` for Cillian inside Claude, `t14.py` for a whole conversation on one press, and `t15.py [width] [part 1, 2 or 3]` for live talk (all three use `standin.py` and need ffmpeg) |
 | `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
-| `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot, like `dev/serve.py` does |
+| `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot through `load.js`, like `dev/serve.py` does |
 | `screenshots/` | Test pictures |
 | `references/` | The images he gave as inspiration. Film stills owned by others, so git ignores them: never commit them to this repo |
 
@@ -23,10 +25,10 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798142380-541f` after one press opens the whole conversation. The public site is still on the version before it.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798142380-541f` after one press opens the whole conversation. The public site has the same code.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
-- Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so.
+- Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so. Live talk is the one exception: see below.
 - Voice: the microphone starts a hands-free conversation. On the public site he speaks with the browser's own speech (`PITCH`, `PACE`), because it can be pitched down, over a quiet hum. Claude's `tts` cannot go deep and its sound cannot be changed, so it is the last resort. Inside the artifact the browser's microphone is blocked, so his ears are Claude's `dictation`. Original voice: never imitate a film character.
 - One press, whole conversation: `dictation` can only be opened by a press, so never call `dic.stop()` between turns (doing so was why he had to press Talk every time). It stays open while he thinks and speaks. `settled()` waits a quarter to half a second for the rest of a sentence, `send()` joins what is added while he is still thinking, and `hearing()` stops him when you talk over him. It hears him too, so `others()` removes his own words by word order; with his real deep voice through a real recogniser, 2 of 87 snippets got past it, both at very poor sound. He closes the microphone after five quiet minutes.
 - One button: `#mic` and `#quick` share a place, and `face()` shows one of them. Empty box: "Talk" (Stop while he listens, Interrupt while he thinks or speaks). Something typed: "Ask". He found a separate Talk button and microphone confusing, so do not split them again. The view is called Chat, though the code still says `talk`.
@@ -34,7 +36,13 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - Delay: he called the first version a "massive delay", because it waited for the whole answer. `reply()` now takes the answer while Claude writes it and speaks sentence by sentence. Each piece needs about 4 seconds at best, so do not go back to whole answers. Until then a ready-made line answers at once, and one more follows if the wait is long.
 - Refusals: the free plan's queue sometimes turns a line away ("busy", nothing charged). He asks once more for that line only; if it is refused again, or over 9 seconds late, the other voice says that one sentence. Two misses in a row and he leaves ElevenLabs alone for a minute or more. Before 24 December 2026 one refusal cost him Cillian for the whole answer. Any other failed line is never asked for twice, because it may have been charged.
 - `voice/` in the database holds his five short lines ("I am listening.", "One moment." and so on), put there on 24 December 2026, and `voice/times`, the last 20 delays in milliseconds: `words` first sentence written, `sound` first heard, `hold` short line heard, `missed`, `lost`, `why` and `gave` for what went wrong. None of his words are kept. Read it before guessing about speed.
-- Truly instant Cillian needs ElevenLabs' live agent service, which this page's security rules block and the public site allows. A locked agent for it, "Sentinel live voice" (`look_up` tool, one conversation at a time, 30 a day, no recordings), is in his ElevenLabs account. It is **not connected to anything and never tested by voice**: this container cannot open live connections. The free plan has about 15 minutes of live talk a month. Ask before unlocking it or using it on the public site, and never commit its id.
+- **Live talk** (25 December 2026, he said "build the live talk page"): the quick way to talk to Cillian. ElevenLabs' live agent service hears, thinks and speaks over one open line. The private page's security rules block that line, so it runs on the public site at `/live/`. In private Chat he presses "Live talk", then "Open live talk".
+  - The pass: `getPass()` asks his ElevenLabs connector for a signed address (`agents_get_signed_url`) and puts it, with the latest prices only, after the `#` in the link, which browsers never send to the site. `readPass()` takes it out of the address bar at once. It can start calls for 15 minutes; a call already open carries on. Treat it as a password: never commit or log one.
+  - The agent, "Sentinel live voice", stays **locked** (sign-in needed): one call at a time, 30 a day, 10 minutes each, ends after a quiet minute, no recordings, transcripts kept 7 days. Never unlock it without asking, and never commit its id. The id is in the private database at `voice/live`; `live/index.html` holds only its SHA-256 fingerprint, so if the agent is replaced, change both.
+  - What he knows there: the snapshot plus the prices in the pass. The agent must call `look_up`, which `fromStore()` answers, and `trace()` checks its figures. No web search and no full analyses.
+  - Its words are ElevenLabs' and its deep sound is ours: `mouth` is `deepen()` done as the sound streams in (98 to 100% the same wave on 14 recordings).
+  - If the line is refused, `noLine()` says why and the browser's own voice takes over. The free plan has about 15 minutes of live talk a month; the clock in the button shows the time used.
+  - Three tests for the agent are in his ElevenLabs account: looks a price up first, never says buy or sell, uses only the figures it was given. Run them after changing its words.
 - ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. He stops at about 660 characters, and repeats come from memory. On any failure he says why. The free plan is for non-commercial use and asks for attribution.
 
 ## Rules he set
@@ -77,6 +85,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - The daily run was saved without its market data connectors (Alpha Vantage, Crypto.com). Until he adds them in the task's settings, it uses public price data and the web.
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - Cillian spoke two real answers in the live page on 24 December 2026, slowly. At 19:22 that day one refused line lost him Cillian for a whole answer; the version that fixes this, and keeps the microphone open, has been tested only with stand-ins. How he reads prices aloud has not been checked by ear.
+- Live talk has been tested only against a stand-in service (`t15.py`): this container cannot open live connections. Not known until he tries it: whether Cillian, a library voice, is allowed in live calls on the free plan, how it sounds on a real phone, and whether claude.ai keeps the `#` part of the link.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work

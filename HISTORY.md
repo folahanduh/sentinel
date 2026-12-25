@@ -32,3 +32,5 @@
 - **Number check in Talk:** every figure in an answer is looked for in the data he pulled; missing ones are listed.
 - **Fixed from real use:** "simplify it down." had started a full new analysis and pulled in US tax rules. Follow-ups now go to Talk, and rules follow the person's own country.
 - **Split-adjusted prices:** raw weekly prices would have broken the odds for any stock that has split.
+
+- **Live talk (25 December 2026):** "build the live talk page", after asking for "instant responses" and to "continue conversation without pressing the button again". It sits on the public site because the private page may not open a live line, and it needs a pass from the private page so that visitors cannot use up his minutes.

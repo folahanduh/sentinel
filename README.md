@@ -18,6 +18,8 @@ The preview shows the page, charts, 3D view, memory and self-testing, using a sa
 
 **Talk to him.** Tap Talk and speak. He answers in a deep voice, then listens again until you say "stop listening". Try "How is Palantir looking?" or "What have you been learning?" Here he answers only from his stored data. Your browser turns your speech into text, and some browsers, Chrome included, send the sound to their own speech service to do it.
 
+There is also a [live talk page](https://folahanduh.github.io/sentinel/live/) with quicker answers. It only connects with a pass from the owner's private page.
+
 ## What it does
 
 - **Reasoning you can check.** Eight lines of thought: Facts, Memory, History, For, Against, Risk, Gaps and Verdict. Figures come from stored data with sources.
@@ -32,6 +34,7 @@ The preview shows the page, charts, 3D view, memory and self-testing, using a sa
 |---|---|
 | `app/` | The page itself. Edit this |
 | `index.html` | Loads `app/` with the saved snapshot, for GitHub Pages |
+| `live/` | The live talk page |
 | `data/` | Snapshot of the database and the raw market data |
 | `docs/` | Designs for what comes next, not built yet |
 | `tests/` | Browser tests |

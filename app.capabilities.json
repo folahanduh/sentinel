@@ -66,7 +66,8 @@
     "tools": [
      "creative_generate_speech",
      "creative_get_flow_run_status",
-     "creative_execute_sandbox"
+     "creative_execute_sandbox",
+     "agents_get_signed_url"
     ]
    }
   ]
