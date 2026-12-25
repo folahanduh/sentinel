@@ -8,6 +8,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 |---|---|
 | `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
 | `live/` | **The live talk page** on the public site: `index.html`, `talk.js` (his pass, the open line, the microphone) and `sound.js` (the two sound workers: `ear` and `mouth`) |
+| `relay/` | **Sentinel prices**, his own connector: `perps.js` reads Bitunix and Hyperliquid, `api/mcp.js` is the connector (one tool, `get_candles`), `README.md` is how to put it on Vercel and add it to Claude. No key, no orders |
 | `load.js` | Loads `app/` with the snapshot. Shared by the public page and the live talk page |
 | `app.capabilities.json` | What the live page is allowed to use |
 | `data/db/` | Export of the live database: calls, memory, assets, mind (his own thoughts), lab (his own tests), docs |
@@ -15,9 +16,9 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 | `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
 | `docs/DAILY-THINKING.md` | The daily unattended run. **Scheduled on 24 December 2026 at his request**, as "Sentinel daily thinking", 5:38am UK time |
 | `dev/desk-run.js` | One working session of the paper desk from the command line: the daily run uses it |
-| `dev/desk-history.js` | Tests a kind of setup on past prices, chosen on older months and judged on later ones |
+| `dev/desk-history.js` | Tests a kind of setup on past prices, chosen on older months and judged on later ones. `dev/desk-prices.js` downloads the prices for it |
 | `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
-| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, `t13.py` for Cillian inside Claude, `t14.py` for a whole conversation on one press, `t15.py [width] [part 1, 2 or 3]` for live talk, and `t16.py` for the opening screen and the trading desk (these four use `standin.py` and need ffmpeg). `node --test tests/desk.test.js` checks the desk's rules |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, `t13.py` for Cillian inside Claude, `t14.py` for a whole conversation on one press, `t15.py [width] [part 1, 2 or 3]` for live talk, and `t16.py` for the opening screen and the trading desk (these four use `standin.py` and need ffmpeg). `node --test tests/desk.test.js tests/relay.test.js` checks the desk's rules and the connector. `t16.py 1` and `t16.py 2` are its two halves, to run side by side |
 | `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
 | `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot through `load.js`, like `dev/serve.py` does |
 | `screenshots/` | Test pictures |
@@ -27,7 +28,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798213076-38e0` with the opening screen and the trading desk. The public site has the same code.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798214814-6f90` with the opening screen, the trading desk and Bitunix prices. The public site has the same code.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so. Live talk is the one exception: see below.
@@ -50,10 +51,11 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
   - `desk.js` holds every rule and touches no network. It decides on finished candles only, in time order, so the page and the daily run get the same result from the same prices and a candle is never counted twice. If a candle touches both stop and target, the stop counts. Fees, slippage and funding are included.
   - Half a percent of the balance is at risk on each trade, at most 8 at once. Perpetuals can be scalps, day trades or swings. Stocks are long-term holdings only, looked at once a week and bought at the next real close.
   - A setup is rested after 100 trades that lost money and returns after 100 good ones without money. On older prices, judging after 20 or 50 mostly measured luck.
-  - The page checks prices through the Crypto.com connector while it is open; the daily run catches up on everything since. The page saves `desk/state` only when something in it changed: saving it every minute made the daily run's own save fail. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
+  - **Prices are Bitunix's** (25 December 2026: "can easily replace with bitunix api and actual perpetual sites API's. not crypto.com or major companies."). The daily run reads them directly and leaves a coin alone if Hyperliquid's last hourly close is more than 2% away. The open page may only use connectors and Bitunix has none, so it reads them through `Sentinel prices` (`relay/`), which Dzejs has to put online and add to Claude. Until then the page shows the stored Bitunix candles with their time and says how to connect. Do not put Crypto.com back for the desk, and never mix two exchanges in one series: stored candles carry `src`, and the page ignores any other.
+  - The daily run catches up on everything since the page was last open. The page saves `desk/state` only when something in it changed: saving it every minute made the daily run's own save fail. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
   - **The 90% goal** is shown beside profit per trade on purpose. Settings tuned to win 90% or more lost money in 7 of 8 tests on past prices: one loss wipes out about 20 wins. Never reach it by shrinking targets or widening stops.
   - **No proven edge.** Replays of nearly the same settings ended anywhere from a fifth down to a third up. Say so when asked how good he is.
-  - **Real money is locked** and there is no code behind the switch. It needs a paper record (100 trades over three months, up after fees), a connection that can place orders (Crypto.com's connector only reads prices), a check of the local rules, and Dzejs's clear yes with a maximum loss. In the UK, firms may not sell crypto derivatives to ordinary customers.
+  - **Real money is locked** and there is no code behind the switch. It needs a paper record (100 trades over three months, up after fees), a connection that can place orders (`relay/` only reads prices; Bitunix takes orders by API, but the key would have to live on a server of his, never in the page, the repo or a chat), a check of the local rules, and Dzejs's clear yes with a maximum loss. In the UK, firms may not sell crypto derivatives to ordinary customers.
   - **Private, never in this repo or `data/db/`:** the notes the setups came from, the setups and their numbers, and everything in `desk`, `trades` and `candles`.
 - ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. He stops at about 660 characters, and repeats come from memory. On any failure he says why. The free plan is for non-commercial use and asks for attribution.
 
@@ -82,24 +84,27 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - `calls/<id>`: `{q, claim, p, raw, by, at, out: null|0|1, m, self, auto:{sym,op,v,on}}`. `m` is the whole analysis as a string.
 - `memory/<id>`: `{t, at, q, u, ut, kind}`; `kind: "self"` came from his own research and `kind: "vault"` from Dzejs's own notes.
 - `mind/state`: `{at, killed, empty}`; `mind/j<date>`: `{at,q,why,found,conf,changed,next,src}`.
-- `desk/setups`: `{L:[{id,name,kind,say,type,tf,x,n,target,stop,hold,coins,mode,past}],stocks,from,to,ninety}`; `desk/state`: the whole account, as `Desk.fresh()` makes it; `trades/<id>`: one closed trade; `candles/<SYM>`: `{sym,at,j}`, where `j` holds up to 300 candles for each time frame, or `w` and `d` closes for a stock.
+- `desk/setups`: `{L:[{id,name,kind,say,type,tf,x,n,target,stop,hold,coins,mode,past}],stocks,from,to,ninety}`; `desk/state`: the whole account, as `Desk.fresh()` makes it; `trades/<id>`: one closed trade; `candles/<SYM>`: `{sym,src,at,j}`, where `j` holds up to 300 candles for each time frame, or `w` and `d` closes for a stock.
 - `lab/<SYM>`: `{sym,key,at,r}`; `r` is a JSON string of tests, `ok: 1` means it held up on unseen data.
 
 ## Facts worth knowing
 
 - Alpha Vantage free key: 25 requests a day, 1 a second. News sentiment and adjusted daily prices need a paid plan, so news comes from web search with links.
-- Crypto.com returns 50 daily candles, as text with a sentence before the JSON.
+- Bitunix's public candles need no key: at most 200 an answer, newest first, finished ones only, each one opening at the last one's close, so an open can sit just outside its own high and low (keep it as it is). PEPE, SHIB, BONK and FLOKI are listed by the thousand (`1000PEPEUSDT`). `tickers` gives the live price in `lastPrice`. No web page can call it directly.
+- Hyperliquid needs no key either, includes the candle still forming, and keeps the last 5,000. Its coins by the thousand start with `k` (`kPEPE`).
+- Coin questions in Chat use Hyperliquid's daily prices through `Sentinel prices`. Crypto.com is asked only while that is not connected: it returns 50 daily candles, as text with a sentence before the JSON.
 - Claude calls inside an artifact cannot mix page tools with web search in one call; `find_documents` makes its own search call instead.
 - Websites' images cannot load inside the artifact, so sources open as links.
 
 ## Not done
 
 - Talk's new tools have been tested with real market data and a stand-in Claude, not yet confirmed live.
-- The daily run was saved without its market data connectors (Alpha Vantage, Crypto.com). Until he adds them in the task's settings, it uses public price data and the web.
+- `Sentinel prices` works with the official connector client and live exchange prices, but only from this container: it is not online until he deploys it.
+- The daily run was saved without its Alpha Vantage connector. Until he adds it in the task's settings, it uses public price data and the web.
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - Cillian spoke two real answers in the live page on 24 December 2026, slowly. At 19:22 that day one refused line lost him Cillian for a whole answer; the version that fixes this, and keeps the microphone open, has been tested only with stand-ins. How he reads prices aloud has not been checked by ear.
 - Live talk has been tested only against a stand-in service (`t15.py`): this container cannot open live connections. Not known until he tries it: whether Cillian, a library voice, is allowed in live calls on the free plan, how it sounds on a real phone, and whether claude.ai keeps the `#` part of the link.
-- On 25 December 2026 the desk ran for real in both places: the page got its own prices through his Crypto.com connector, and an unattended run caught up and saved. Not yet seen, because no setup has come up: a live trade opening, closing and teaching him something.
+- On 25 December 2026 the desk ran for real in both places: the page got its own prices (then still from Crypto.com), and an unattended run caught up and saved. Not yet seen, because no setup has come up: a live trade opening, closing and teaching him something.
 - A note sent along with a manual start of the daily run is read only after the run has finished, so it cannot shorten the run.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 

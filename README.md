@@ -26,7 +26,7 @@ There is also a [live talk page](https://folahanduh.github.io/sentinel/live/) wi
 - **A track record.** Every call is logged and scored. After 10 judged calls Sentinel corrects its own percentages.
 - **3D projections.** 6,000 paths made by reshuffling real weekly moves. A range of outcomes, not a forecast.
 - **A mind of its own.** Tests its own ideas on past prices, then checks them on data it has not seen.
-- **A paper trading desk.** In the private version he trades perpetuals and holds stocks with made-up money, on real prices and with fees counted, and shows every trade on a live chart. It cannot place a real order.
+- **A paper trading desk.** In the private version he trades perpetuals and holds stocks with made-up money, on Bitunix's real prices and with fees counted, and shows every trade on a live chart. It cannot place a real order.
 - **A kill switch.** Shut down stops anything running by itself.
 
 ## What is in here
@@ -36,6 +36,7 @@ There is also a [live talk page](https://folahanduh.github.io/sentinel/live/) wi
 | `app/` | The page itself. Edit this |
 | `index.html` | Loads `app/` with the saved snapshot, for GitHub Pages |
 | `live/` | The live talk page |
+| `relay/` | The small connector that brings Bitunix and Hyperliquid prices into the private page. It cannot place an order |
 | `data/` | Snapshot of the database and the raw market data |
 | `docs/` | How the daily run works, and a design that is not built yet |
 | `tests/` | Browser tests |
@@ -45,4 +46,4 @@ To carry on in Claude Code, open this folder and say: **"Read CLAUDE.md and HIST
 
 ## Not financial advice
 
-Sentinel is a personal research project. It never says to buy, sell or bet. The trading desk uses paper money only. Market data came from Alpha Vantage, Crypto.com and Yahoo Finance and belongs to its owners.
+Sentinel is a personal research project. It never says to buy, sell or bet. The trading desk uses paper money only. Market data came from Alpha Vantage, Bitunix, Hyperliquid, Crypto.com and Yahoo Finance and belongs to its owners.

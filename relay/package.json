@@ -1,0 +1,8 @@
+{
+  "name": "sentinel-prices",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only perpetuals prices for Sentinel's private page",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js" }
+}

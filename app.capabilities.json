@@ -71,6 +71,12 @@
     ]
    },
    {
+    "server": "Sentinel prices",
+    "tools": [
+     "get_candles"
+    ]
+   },
+   {
     "server": "Crypto.com",
     "tools": [
      "get_candlestick"
