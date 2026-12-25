@@ -50,6 +50,9 @@ with sync_playwright() as p:
         g=page(kept={**DESK,**over});g.wait_for_function("VOICE['desk/state']");g.wait_for_timeout(1500);w=g.evaluate("VOICE['desk/state'].seen")
         g.evaluate("(n=>{Date.now=()=>n()+61e3})(Date.now.bind(Date))");g.wait_for_timeout(6500)
         ok('while '+what+' he leaves the account alone',g.evaluate("VOICE['desk/state'].seen")==w,(w,g.evaluate("VOICE['desk/state'].seen")));ok('and no page errors',not g.errs,g.errs)
+    late=[[day(i),50+(9-i)*.5] for i in range(9,0,-1)]+[[day(0),55.25]]
+    g=page(kept={**DESK,'mind/j1':{**MIND['mind/j1'],'at':day(0)+'T13:20:00Z'},'candles/SPY':{'sym':'SPY','at':int(NOW),'j':json.dumps({'w':late,'d':late})}});g.wait_for_function("/closed at/.test(document.querySelector('.br')?.innerText)");g.wait_for_timeout(1500);t=g.inner_text('.br')
+    ok('a level is compared with the newest close he has','It closed at $55.25' in t and '$5.25 above that' in t,t[-300:]);ok('the time of day is right','This afternoon he asked: does the TEST hold?' in t,t[:80])
     g=page(size=(390,844),kept=DESK);g.wait_for_function("VOICE['desk/state']");g.wait_for_timeout(500);g.click('#n-desk');g.wait_for_selector('.dkc svg rect');ok('fits a phone',g.evaluate("document.documentElement.scrollWidth<=innerWidth&&(b=>b.scrollWidth<=b.clientWidth)(document.getElementById('body2'))"))
     ok('the table turns into cards',g.evaluate("getComputedStyle(document.querySelector('.dkw thead')).display")=='none');ok('buttons are big enough to press',g.evaluate("[...document.querySelectorAll('.dk button')].filter(e=>e.offsetParent).every(e=>e.offsetHeight>=36)"));g.screenshot(path='b-desk-phone.png');ok('no page errors on the phone',not g.errs,g.errs)
 done()

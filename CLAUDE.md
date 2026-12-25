@@ -27,7 +27,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798197720-033b` with live talk. The public site has the same code.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798212807-f0b1` with the opening screen and the trading desk. The public site has the same code.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so. Live talk is the one exception: see below.
@@ -50,7 +50,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
   - `desk.js` holds every rule and touches no network. It decides on finished candles only, in time order, so the page and the daily run get the same result from the same prices and a candle is never counted twice. If a candle touches both stop and target, the stop counts. Fees, slippage and funding are included.
   - Half a percent of the balance is at risk on each trade, at most 8 at once. Perpetuals can be scalps, day trades or swings. Stocks are long-term holdings only, looked at once a week and bought at the next real close.
   - A setup is rested after 100 trades that lost money and returns after 100 good ones without money. On older prices, judging after 20 or 50 mostly measured luck.
-  - The page checks prices through the Crypto.com connector while it is open; the daily run catches up on everything since. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
+  - The page checks prices through the Crypto.com connector while it is open; the daily run catches up on everything since. The page saves `desk/state` only when something in it changed: saving it every minute made the daily run's own save fail. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
   - **The 90% goal** is shown beside profit per trade on purpose. Settings tuned to win 90% or more lost money in 7 of 8 tests on past prices: one loss wipes out about 20 wins. Never reach it by shrinking targets or widening stops.
   - **No proven edge.** Replays of nearly the same settings ended anywhere from a fifth down to a third up. Say so when asked how good he is.
   - **Real money is locked** and there is no code behind the switch. It needs a paper record (100 trades over three months, up after fees), a connection that can place orders (Crypto.com's connector only reads prices), a check of the local rules, and Dzejs's clear yes with a maximum loss. In the UK, firms may not sell crypto derivatives to ordinary customers.
@@ -99,7 +99,8 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - Cillian spoke two real answers in the live page on 24 December 2026, slowly. At 19:22 that day one refused line lost him Cillian for a whole answer; the version that fixes this, and keeps the microphone open, has been tested only with stand-ins. How he reads prices aloud has not been checked by ear.
 - Live talk has been tested only against a stand-in service (`t15.py`): this container cannot open live connections. Not known until he tries it: whether Cillian, a library voice, is allowed in live calls on the free plan, how it sounds on a real phone, and whether claude.ai keeps the `#` part of the link.
-- The trading desk has been tested with stand-ins and with real prices from the command line. Not yet seen: the page getting its own prices through his Crypto.com connector.
+- On 25 December 2026 the desk ran for real in both places: the page got its own prices through his Crypto.com connector, and an unattended run caught up and saved. Not yet seen, because no setup has come up: a live trade opening, closing and teaching him something.
+- A note sent along with a manual start of the daily run is read only after the run has finished, so it cannot shorten the run.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work
