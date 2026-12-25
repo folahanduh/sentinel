@@ -8,11 +8,11 @@ The page may only talk to the connectors in your Claude account, and Bitunix has
 
 **1. Put it online with Vercel (free)**
 
-1. Open https://vercel.com/new and choose the `sentinel.` repository.
-2. Name the project `sentinel-prices`.
-3. Next to **Root Directory**, press **Edit** and choose `relay`. This is the step that matters.
-4. Press **Deploy**.
-5. Open the project and copy the address under **Domains**, such as `sentinel-prices.vercel.app`. The longer address with random letters asks visitors to sign in, so it will not work.
+1. Open [this link](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ffolahanduh%2Fsentinel%2Ftree%2Fmain%2Frelay&project-name=sentinel-prices&repository-name=sentinel-prices) and sign in to Vercel. It copies this folder into a new repository of yours called `sentinel-prices`.
+2. Press **Create** or **Deploy**, and wait until it says it is done.
+3. Open the project and copy the address under **Domains**, such as `sentinel-prices.vercel.app`. The longer address with random letters may ask visitors to sign in, so do not use that one.
+
+If the link does not work: open https://vercel.com/new, choose the `sentinel` repository, press **Edit** next to **Root Directory**, choose `relay`, and press **Deploy**.
 
 Open the address in your browser. You should see `"name":"Sentinel prices","ok":true`.
 
