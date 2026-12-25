@@ -35,6 +35,21 @@
     "path": "voice",
     "read": "owner",
     "write": "owner"
+   },
+   {
+    "path": "desk",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "trades",
+    "read": "owner",
+    "write": "owner"
+   },
+   {
+    "path": "candles",
+    "read": "owner",
+    "write": "owner"
    }
   ]
  },

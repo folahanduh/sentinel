@@ -6,7 +6,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 
 | Path | What it is |
 |---|---|
-| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
+| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
 | `live/` | **The live talk page** on the public site: `index.html`, `talk.js` (his pass, the open line, the microphone) and `sound.js` (the two sound workers: `ear` and `mouth`) |
 | `load.js` | Loads `app/` with the snapshot. Shared by the public page and the live talk page |
 | `app.capabilities.json` | What the live page is allowed to use |
@@ -14,8 +14,10 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 | `data/market/` | Raw market data pulled for PLTR, SPY and BTC |
 | `docs/BLUEPRINT.md` | Design for the self-evolving engine. **Not built, and not yet approved** |
 | `docs/DAILY-THINKING.md` | The daily unattended run. **Scheduled on 24 December 2026 at his request**, as "Sentinel daily thinking", 5:38am UK time |
+| `dev/desk-run.js` | One working session of the paper desk from the command line: the daily run uses it |
+| `dev/desk-history.js` | Tests a kind of setup on past prices, chosen on older months and judged on later ones |
 | `dev/serve.py` | Local preview with the exported data: `python3 dev/serve.py` |
-| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, `t13.py` for Cillian inside Claude, `t14.py` for a whole conversation on one press, and `t15.py [width] [part 1, 2 or 3]` for live talk (all three use `standin.py` and need ffmpeg) |
+| `tests/` | Browser tests. The full one is `t11.py`, with `t10.py` for talk, files and documents, `t12.py` for the voice on the public page, `t13.py` for Cillian inside Claude, `t14.py` for a whole conversation on one press, `t15.py [width] [part 1, 2 or 3]` for live talk, and `t16.py` for the opening screen and the trading desk (these four use `standin.py` and need ffmpeg). `node --test tests/desk.test.js` checks the desk's rules |
 | `build/` | How the page was built, in order: `gen.py` (body), then `p4, p6, p7, p8, p9, p10, p11`. Kept as a record |
 | `index.html`, `.nojekyll` | GitHub Pages entry: loads `app/` with the `data/db/` snapshot through `load.js`, like `dev/serve.py` does |
 | `screenshots/` | Test pictures |
@@ -43,6 +45,16 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
   - Its words are ElevenLabs' and its deep sound is ours: `mouth` is `deepen()` done as the sound streams in (98 to 100% the same wave on 14 recordings).
   - If the line is refused, `noLine()` says why and the browser's own voice takes over. The free plan has about 15 minutes of live talk a month; the clock in the button shows the time used.
   - Three tests for the agent are in his ElevenLabs account: looks a price up first, never says buy or sell, uses only the figures it was given. Run them after changing its words.
+- **Opening screen** (25 December 2026): Chat is open from the start and shows his latest finding, the desk, his open predictions and his next question. The first message replaces it.
+- **Trading desk** (25 December 2026): the Trading view, private page only. The button stays hidden until `desk/state` exists, so the public site never shows it.
+  - `desk.js` holds every rule and touches no network. It decides on finished candles only, in time order, so the page and the daily run get the same result from the same prices and a candle is never counted twice. If a candle touches both stop and target, the stop counts. Fees, slippage and funding are included.
+  - Half a percent of the balance is at risk on each trade, at most 8 at once. Perpetuals can be scalps, day trades or swings. Stocks are long-term holdings only, looked at once a week and bought at the next real close.
+  - A setup is rested after 100 trades that lost money and returns after 100 good ones without money. On older prices, judging after 20 or 50 mostly measured luck.
+  - The page checks prices through the Crypto.com connector while it is open; the daily run catches up on everything since. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
+  - **The 90% goal** is shown beside profit per trade on purpose. Settings tuned to win 90% or more lost money in 7 of 8 tests on past prices: one loss wipes out about 20 wins. Never reach it by shrinking targets or widening stops.
+  - **No proven edge.** Replays of nearly the same settings ended anywhere from a fifth down to a third up. Say so when asked how good he is.
+  - **Real money is locked** and there is no code behind the switch. It needs a paper record (100 trades over three months, up after fees), a connection that can place orders (Crypto.com's connector only reads prices), a check of the local rules, and Dzejs's clear yes with a maximum loss. In the UK, firms may not sell crypto derivatives to ordinary customers.
+  - **Private, never in this repo or `data/db/`:** the notes the setups came from, the setups and their numbers, and everything in `desk`, `trades` and `candles`.
 - ElevenLabs credits: the free plan gives 10,000 a month. A line costs about half a credit a character, plus 2 to 4 for each sandbox call, so a usual 400-character answer costs about 210. He stops at about 660 characters, and repeats come from memory. On any failure he says why. The free plan is for non-commercial use and asks for attribution.
 
 ## Rules he set
@@ -58,7 +70,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 ## Limits Claude keeps
 
 - An original character. Do not copy Ultron, Marvel's Sentinels or any other owned design.
-- Never tell him to buy, sell or bet, or how much. No live trading, wallets or exchange keys.
+- Never tell him to buy, sell or bet, or how much. The trading desk uses paper money only: no live trading, wallets or exchange keys.
 - Numbers come from stored data, never typed by the model. Unsourced figures are dropped or marked.
 - Never store passwords, keys, account, card or ID numbers, health details or other private people's details.
 - Shut down writes `killed: true` to `mind/state`. Anything that runs by itself must read that first and stop.
@@ -68,8 +80,9 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 - `assets/<SYM>`: `{sym, at, j}` where `j` is a JSON string: `{sym,name,kind,at,fAt,series:[{n,u,f,off,pts:[{d,v,ok,x,u}]}],news:[{t,why,d,s,w,u,seen}],px:{src,d,w,at,wAt},trips,docs}`. `px.w` must be split-adjusted.
 - `calls/<id>`: `{q, claim, p, raw, by, at, out: null|0|1, m, self, auto:{sym,op,v,on}}`. `m` is the whole analysis as a string.
-- `memory/<id>`: `{t, at, q, u, ut, kind}`; `kind: "self"` came from his own research.
+- `memory/<id>`: `{t, at, q, u, ut, kind}`; `kind: "self"` came from his own research and `kind: "vault"` from Dzejs's own notes.
 - `mind/state`: `{at, killed, empty}`; `mind/j<date>`: `{at,q,why,found,conf,changed,next,src}`.
+- `desk/setups`: `{L:[{id,name,kind,say,type,tf,x,n,target,stop,hold,coins,mode,past}],stocks,from,to,ninety}`; `desk/state`: the whole account, as `Desk.fresh()` makes it; `trades/<id>`: one closed trade; `candles/<SYM>`: `{sym,at,j}`, where `j` holds up to 300 candles for each time frame, or `w` and `d` closes for a stock.
 - `lab/<SYM>`: `{sym,key,at,r}`; `r` is a JSON string of tests, `ok: 1` means it held up on unseen data.
 
 ## Facts worth knowing
@@ -86,6 +99,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 - The voice is live in both places. He tried it on 24 December 2026 and said it works, without saying which device or which of the two versions, so the other is still only tested with a stand-in microphone and speaker.
 - Cillian spoke two real answers in the live page on 24 December 2026, slowly. At 19:22 that day one refused line lost him Cillian for a whole answer; the version that fixes this, and keeps the microphone open, has been tested only with stand-ins. How he reads prices aloud has not been checked by ear.
 - Live talk has been tested only against a stand-in service (`t15.py`): this container cannot open live connections. Not known until he tries it: whether Cillian, a library voice, is allowed in live calls on the free plan, how it sounds on a real phone, and whether claude.ai keeps the `#` part of the link.
+- The trading desk has been tested with stand-ins and with real prices from the command line. Not yet seen: the page getting its own prices through his Crypto.com connector.
 - The self-evolving engine in `docs/BLUEPRINT.md` (needs his yes).
 
 ## Check your work

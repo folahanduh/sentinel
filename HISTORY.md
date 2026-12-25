@@ -34,3 +34,6 @@
 - **Split-adjusted prices:** raw weekly prices would have broken the odds for any stock that has split.
 
 - **Live talk (25 December 2026):** "build the live talk page", after asking for "instant responses" and to "continue conversation without pressing the button again". It sits on the public site because the private page may not open a live line, and it needs a pass from the private page so that visitors cannot use up his minutes.
+
+- **Opening screen (25 December 2026):** after "how can this differ than just a chatbot", Dzejs saw a mock-up, then said "build the opening screen too". The page now opens on what he found that morning, his open predictions and what he wants to know next, with nothing to type first.
+- **Trading desk (25 December 2026):** "add a mode where you can connect an investment API / trading API", with strategies from their own notes, a spoken report, live trades on a chart like the reference picture, "perpetuals and regular stock investments", learning "until he hits a 90% win rate consistently with high portfolio", and "paper trading mode and real money mode". Paper is built. Real money is locked, with the reasons on the page. The 90% goal is shown beside profit per trade, because settings tuned to win that often lost money on past prices. The notes, the setups and their results stay in the private database.
