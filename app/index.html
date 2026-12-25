@@ -681,7 +681,9 @@ async function runDesk(){if(DK.busy||S.killed||!DK.ready||!DK.st||!DK.set||!db)r
   if(bad)DK.err=dkCan(bad)?dkNo():'Some prices did not arrive. He tries again in a minute.';if(S.killed)return;
   const f=await db.doc('desk/state').get().catch(()=>null),base=f?.exists&&(f.data().seen||0)>(DK.st.seen||0)?f.data():DK.st,r=Desk.step(base,DK.set.L,DK.feed,now),k=Desk.stocks(r.st,dkStocks(),now),shut=[...r.closed,...k.filter(x=>x.id)].filter(x=>x.money),opened=r.opened.filter(x=>x.money);DK.wait=r.wait;
   const v=dkPx();for(const h in r.st.hold)v[h]??=dkStk(h)?.d.at(-1)[1];Desk.mark(r.st,v,now);
-  for(const x of shut)await db.doc('trades/'+x.id).set(x);await db.doc('desk/state').set(r.st);DK.st=r.st;for(const x of shut)if(!DK.rows.some(y=>y.id==x.id))DK.rows.unshift(x);
+  for(const x of shut)await db.doc('trades/'+x.id).set(x);
+  /* saved only when something happened, so an open page never gets in the way of the morning run */
+  const kept=({seen,curve,...o})=>JSON.stringify(o);if(kept(r.st)==kept(base))DK.st=base;else{await db.doc('desk/state').set(r.st);DK.st=r.st}for(const x of shut)if(!DK.rows.some(y=>y.id==x.id))DK.rows.unshift(x);
   for(const l of r.st.learn.filter(l=>!base.learn.some(b=>b.at==l.at&&b.s==l.s)))db.doc(`memory/desk-${l.s}-${l.at/6e4|0}`).set({at:new Date(l.at).toISOString(),kind:'self',q:'his trading desk',t:l.t}).catch(()=>{});
   for(const c of new Set(N.map(n=>n[0])))if(now-(DK.saved[c]||0)>3*36e5){DK.saved[c]=now;await db.doc('candles/'+c).set({sym:c,at:now,j:JSON.stringify(Object.fromEntries(Object.keys(Desk.TF).filter(tf=>DK.feed[c+'|'+tf]).map(tf=>[tf,Desk.done(DK.feed[c+'|'+tf],tf,now).slice(-300)])))})}
   const news=[...shut.map(x=>`Closed ${cn(x.c)} ${dkSide(x)}, ${x.pnl>=0?'made':'lost'} ${usd(Math.abs(x.pnl))}.`),...opened.map(x=>`Opened ${cn(x.c)} ${dkSide(x)} at ${prc(x.e)}.`)];if(news.length){DK.news=news.slice(0,3).join(' ');rob?.nod();const g=shut.reduce((a,x)=>a+x.pnl,0);if(g)rob?.flash(Math.sign(g));if(DK.told&&!busy&&!talking)speak(DK.news)}}
