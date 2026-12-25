@@ -1,4 +1,4 @@
-"""Stand-ins for t13.py and t14.py: a Claude that writes at a normal pace; an ElevenLabs that takes as long as the real one and runs the page's own
+"""Stand-ins for t13.py, t14.py and t15.py: a Claude that writes at a normal pace; an ElevenLabs that takes as long as the real one and runs the page's own
 packing command here, on TEST tones or on a clip you give; and a microphone with the real one's rules: it opens only on a press, then stays open"""
 import sys,threading,http.server,functools,os,json,subprocess,tempfile,base64
 from playwright.sync_api import sync_playwright
@@ -6,7 +6,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory='..'));threading.Thread(target=sv.serve_forever,daemon=True).start()
 D=tempfile.mkdtemp();CLIP=sys.argv[1] if len(sys.argv)>1 else None;made={};bad=[]
-TOOLS=['creative_generate_speech','creative_get_flow_run_status','creative_execute_sandbox']
+TOOLS=['creative_generate_speech','creative_get_flow_run_status','creative_execute_sandbox','agents_get_signed_url']
 def ok(n,c,x=''):
     print('ok  ' if c else 'FAIL',n,x);c or bad.append(n)
 def clip(gid):
@@ -38,6 +38,7 @@ def back(j):
     if t==TOOLS[0]:
         g=f'TESTgen{len(made)}';made[g]=i['prompt'];return json.dumps({'flow_id':'TESTflow','session_ids':[g],'results':[{'success':True,'credit_costs':{g:1}}],'poll_after_seconds':1})
     if t==TOOLS[1]:return json.dumps({'all_completed':True,'has_failures':False,'generations':[{'id':i['session_ids'][0]}]})
+    if t==TOOLS[3]:return json.dumps({'signed_url':f"wss://api.elevenlabs.io/v1/convai/conversation?agent_id={i['agent_id']}&conversation_signature=TESTpass"})
     return json.dumps(box(i))
 def page(b,mode,size=(1280,800),kept=None):
     g=b.new_context(viewport={'width':size[0],'height':size[1]},reduced_motion='reduce').new_page();g.set_default_timeout(40000);g.errs=[];g.on('pageerror',lambda e:g.errs.append(str(e)));g.expose_function('BACK',back)
