@@ -6,7 +6,7 @@ Sentinel is Dzejs's digital robot for **finance and technology decisions**. This
 
 | Path | What it is |
 |---|---|
-| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `logos.js` (the coins' logos, with where each came from), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
+| `app/` | **The source of truth.** The exact files of the live page: `index.html` (interface and logic), `robot.js` (hologram, brain, wisp), `desk.js` (the rules of the paper trading desk), `logos.js` (the logos of the coins and the two stocks, with where each came from), `body.json` (his 3D body), `core.json` (155 pieces of starting knowledge) |
 | `live/` | **The live talk page** on the public site: `index.html`, `talk.js` (his pass, the open line, the microphone) and `sound.js` (the two sound workers: `ear` and `mouth`) |
 | `relay/` | **Sentinel prices**, his own connector: `perps.js` reads Bitunix and Hyperliquid, `api/mcp.js` is the connector (one tool, `get_candles`), `README.md` is how to put it on Vercel and add it to Claude. No key, no orders |
 | `load.js` | Loads `app/` with the snapshot. Shared by the public page and the live talk page |
@@ -28,7 +28,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
 
 ## The live page
 
-- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798221513-bf4d` with the opening screen, the trading desk, Bitunix prices and his own dropdowns. The public site has the same code.
+- Artifact: https://claude.ai/artifact/CYdAeN1jsNUBVsFmibD4NS (private to him), slug `5d7eded1-f4c8-488c-acc1-9e9221fbd8e7`, version `1798308351-3759` with the opening screen, the trading desk, Bitunix prices, his own dropdowns and the logos. The public site has the same code.
 - To update it you need the claude-artifacts tools on his account. Fetch the live version first, declare any new capability before publishing code that uses it, then publish the changed files. Without those tools, edit and test here and say it has not gone live.
 - The database keeps changing on the live page. `data/db/` is a snapshot, so never write it back over live data without asking.
 - Full analyses, web search and live prices run **only inside the artifact**. The local preview and the public site show the page, charts, 3D view, memory and self-testing. There Talk answers from stored data (`fromStore`) and says so. Live talk is the one exception: see below.
@@ -53,6 +53,7 @@ From now on edit `app/` directly. Do not rerun the `build/` scripts: they overwr
   - A setup is rested after 100 trades that lost money and returns after 100 good ones without money. On older prices, judging after 20 or 50 mostly measured luck.
   - **Prices are Bitunix's** (25 December 2026: "can easily replace with bitunix api and actual perpetual sites API's. not crypto.com or major companies."). The daily run reads them directly and leaves a coin alone if Hyperliquid's last hourly close is more than 2% away. The open page may only use connectors and Bitunix has none, so it reads them through `Sentinel prices` (`relay/`), which Dzejs put on Vercel and added to Claude the same day. If it is ever missing, the page shows the stored Bitunix candles with their time and says how to connect. Do not put Crypto.com back for the desk, and never mix two exchanges in one series: stored candles carry `src`, and the page ignores any other.
   - **Dropdowns** (25 December 2026: "its just a classic dropdown and doesnt fit with the website"): never use a plain `<select>`. `pick()` makes the site's own, used for the coin (real logos, live prices) and in Tripwires. The browsers' new way of styling a `<select>` was left out on purpose: Firefox and older iPhones still show the plain one. The list shows a price only if it is under 90 seconds old. A coin without a logo in `logos.js` shows its ticker.
+  - **Logos** (26 December 2026, he said "Add logos there too"): `logo()` also draws them on open trades, the portfolio and closed trades. If a coin or stock is added to the desk, add its real logo to `logos.js`. `PERP` and `CASH` are plain marks, not anyone's logo.
   - The daily run catches up on everything since the page was last open. The page saves `desk/state` only when something in it changed: saving it every minute made the daily run's own save fail. The report he speaks (`dkReport`) is put together from stored numbers, not written by a model.
   - **The 90% goal** is shown beside profit per trade on purpose. Settings tuned to win 90% or more lost money in 7 of 8 tests on past prices: one loss wipes out about 20 wins. Never reach it by shrinking targets or widening stops.
   - **No proven edge.** Replays of nearly the same settings ended anywhere from a fifth down to a third up. Say so when asked how good he is.
